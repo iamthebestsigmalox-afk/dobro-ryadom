@@ -1,69 +1,78 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Clock } from "lucide-react";
+import { getI18n } from "@/lib/i18n/server";
+import { getCategories, getCategoryCounts, getPublicStats, getSuccessStories, getUrgentProducts } from "@/lib/data/catalog";
+import { ProductCard } from "@/components/catalog/product-card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Reveal } from "@/components/ui/reveal";
+import { Hero } from "@/components/home/hero";
+import { StatsBand } from "@/components/home/stats-band";
+import { HowItWorks } from "@/components/home/how-it-works";
+import { CategoriesGrid } from "@/components/home/categories-grid";
+import { Stories } from "@/components/home/stories";
+import { Partners } from "@/components/home/partners";
+import { MapTeaser } from "@/components/home/map-teaser";
+import { ContactForm } from "@/components/home/contact-form";
+import { SectionHeading } from "@/components/home/section-heading";
 
-export default function Home() {
+export default async function HomePage() {
+  const { t, locale } = await getI18n();
+  const [stats, categories, counts, urgent, stories] = await Promise.all([
+    getPublicStats(),
+    getCategories(),
+    getCategoryCounts(),
+    getUrgentProducts(6),
+    getSuccessStories(6),
+  ]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      <Hero t={t} locale={locale} stats={stats} categories={categories} />
+      <StatsBand t={t} locale={locale} stats={stats} />
+
+      <section className="container-page py-20 sm:py-24">
+        <SectionHeading
+          title={t.home.urgent.title}
+          subtitle={t.home.urgent.subtitle}
+          action={
+            <Link href="/catalog" className="inline-flex items-center gap-2 text-sm font-semibold text-accent-text hover:underline">
+              {t.home.urgent.all}
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          }
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        {urgent.length === 0 ? (
+          <EmptyState icon={<Clock className="size-6" />} title={t.home.urgent.empty} />
+        ) : (
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {urgent.map((p, i) => (
+              <li key={p.id}>
+                <Reveal delay={(i % 3) * 80} className="h-full">
+                  <ProductCard product={p} t={t} locale={locale} />
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <HowItWorks t={t} />
+      <CategoriesGrid t={t} locale={locale} categories={categories} counts={counts} />
+      <Stories t={t} locale={locale} stories={stories} />
+      <Partners t={t} />
+      <MapTeaser t={t} />
+
+      <section id="contact" className="container-page scroll-mt-24 pb-24">
+        <Reveal>
+          <div className="grid gap-10 rounded-[2rem] border border-line bg-gradient-to-br from-brand-50 via-surface to-surface p-6 shadow-card sm:p-10 lg:grid-cols-[1fr_1.3fr] dark:from-brand-500/10">
+            <div>
+              <h2 className="text-3xl font-extrabold text-fg sm:text-4xl">{t.home.contact.title}</h2>
+              <p className="mt-4 text-base leading-relaxed text-muted">{t.home.contact.subtitle}</p>
+            </div>
+            <ContactForm />
+          </div>
+        </Reveal>
+      </section>
+    </>
   );
 }
