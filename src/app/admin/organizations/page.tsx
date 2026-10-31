@@ -4,12 +4,12 @@ import { cityName } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { AdminButton, AdminReasonForm, LimitForm } from "@/components/admin/admin-forms";
 import { FilterChips } from "@/components/admin/filter-chips";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { localized } from "@/lib/content-i18n";
 
 const STATUSES = ["pending", "verified", "rejected", "suspended", "all"] as const;
 
@@ -58,13 +58,12 @@ export default async function AdminOrganizations({ searchParams }: { searchParam
               <li key={o.id} className="rounded-2xl border border-line bg-surface p-5 shadow-soft">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-lg font-bold text-fg">{o.name}</p>
+                    <p className="text-lg font-bold text-fg">{localized(o.name, locale)}</p>
                     <p className="mt-0.5 text-sm text-muted">
                       {t.roles[o.kind]} · {t.orgTypes[o.org_type]}
                     </p>
                   </div>
                   <div className="flex gap-1.5">
-                    {o.is_demo ? <Badge tone="navy">{t.common.demo}</Badge> : null}
                     <StatusBadge kind="org" status={o.status} t={t} />
                   </div>
                 </div>

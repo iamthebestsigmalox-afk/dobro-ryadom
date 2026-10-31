@@ -4,6 +4,7 @@ import { deleteDraft } from "@/actions/products";
 import { requireRole } from "@/lib/auth";
 import { formatDate, formatNumber } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
+import { localized } from "@/lib/content-i18n";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/cn";
 import { Alert } from "@/components/ui/alert";
@@ -102,11 +103,10 @@ export default async function StoreProducts({ searchParams }: { searchParams: Pr
                     <ProductImage path={p.photos[0]} alt="" sizes="64px" width={160} />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-fg">{p.title}</p>
+                    <p className="truncate font-semibold text-fg">{localized(p.title, locale)}</p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <StatusBadge kind="product" status={p.status} t={t} />
                       {["published", "pending_review", "reserved"].includes(p.status) ? <ExpiryBadge date={p.expiry_date} t={t} /> : null}
-                      {p.is_demo ? <span className="text-xs font-semibold text-subtle">{t.common.demo}</span> : null}
                     </div>
                     <p className="mt-1.5 text-xs text-muted">
                       {t.store.colExpiry}: {formatDate(p.expiry_date, locale)} · {t.store.colQuantity}: {formatNumber(p.quantity_available, locale, 2)} / {formatNumber(p.quantity, locale, 2)}{" "}

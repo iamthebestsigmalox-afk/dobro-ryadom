@@ -259,3 +259,12 @@
 .leaflet-control-attribution {
   font-size: 10px;
 }
+
+@keyframes loader-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

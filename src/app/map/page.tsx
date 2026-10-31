@@ -6,6 +6,7 @@ import { getCategories, getMapPoints } from "@/lib/data/catalog";
 import { formatDate, formatNumber } from "@/lib/format";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
+import { localized } from "@/lib/content-i18n";
 import { CatalogFilters } from "@/components/catalog/filters";
 import { ExpiryBadge } from "@/components/catalog/badges";
 import { buttonClass } from "@/components/ui/button";
@@ -31,8 +32,8 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
     id: p.id,
     lat: p.lat!,
     lng: p.lng!,
-    title: p.title,
-    subtitle: `${p.organization?.name ?? ""} · ${p.pickup_address}`,
+    title: localized(p.title, locale),
+    subtitle: `${localized(p.organization?.name, locale) ?? ""} · ${p.pickup_address}`,
     meta: `${formatNumber(p.quantity_available, locale, 2)} ${t.units[p.unit]} · ${t.card.expires} ${formatDate(p.expiry_date, locale)}`,
     href: `/catalog/${p.id}`,
     linkLabel: t.map.open,
@@ -72,10 +73,10 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
           {products.map((p) => (
             <Link key={p.id} href={`/catalog/${p.id}`} className="block rounded-2xl border border-line bg-surface p-4 shadow-soft transition hover:border-brand-400 hover:shadow-card">
               <div className="flex items-start justify-between gap-3">
-                <p className="font-semibold leading-snug text-fg">{p.title}</p>
+                <p className="font-semibold leading-snug text-fg">{localized(p.title, locale)}</p>
                 <ExpiryBadge date={p.expiry_date} t={t} />
               </div>
-              <p className="mt-1 text-sm text-muted">{p.organization?.name}</p>
+              <p className="mt-1 text-sm text-muted">{localized(p.organization?.name, locale)}</p>
               <p className="mt-1 text-xs text-subtle">
                 {cityName(p.city, locale)}, {p.pickup_address}
               </p>

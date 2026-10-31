@@ -34,7 +34,6 @@ export function StatsBand({ t, locale, stats }: { t: Dictionary; locale: Locale;
               </div>
             ))}
           </dl>
-          {stats.has_demo ? <p className="relative mt-8 text-xs text-navy-300">* {t.home.stats.demoNote}</p> : null}
         </div>
       </Reveal>
     </section>

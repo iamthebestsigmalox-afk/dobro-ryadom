@@ -17,13 +17,13 @@ import {
 } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { cityName } from "@/lib/constants";
+import { localized, localizedAllergens } from "@/lib/content-i18n";
 import { getProduct } from "@/lib/data/catalog";
 import { formatDate, formatDateTime, formatNumber, formatWindow, temperatureLabel, toDateTimeLocal } from "@/lib/format";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { CategoryIcon } from "@/components/ui/category-icon";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -37,8 +37,8 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const product = await getProduct(id);
-  return product ? { title: product.title, description: product.description?.slice(0, 160) } : {};
+  const [{ locale }, product] = await Promise.all([getI18n(), getProduct(id)]);
+  return product ? { title: localized(product.title, locale), description: localized(product.description, locale)?.slice(0, 160) } : {};
 }
 
 const ACTIVE = ["pending", "confirmed", "in_transit", "delivered"];
@@ -103,7 +103,7 @@ export default async function ProductPage({ params }: Props) {
     { label: t.product.packaging, value: product.packaging_intact ? t.common.yes : t.common.no },
     { label: t.product.labeling, value: product.labeling_present ? t.common.yes : t.common.no },
     { label: t.product.storageConfirmed, value: product.storage_confirmed ? t.common.yes : t.common.no },
-    ...(product.allergens ? [{ label: t.product.allergens, value: product.allergens }] : []),
+    ...(product.allergens ? [{ label: t.product.allergens, value: localizedAllergens(product.allergens, locale) }] : []),
   ];
 
   return (
@@ -121,16 +121,16 @@ export default async function ProductPage({ params }: Props) {
           </>
         ) : null}
         <ChevronRight className="size-4" aria-hidden />
-        <span className="truncate text-fg">{product.title}</span>
+        <span className="truncate text-fg">{localized(product.title, locale)}</span>
       </nav>
 
       <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr]">
         <div className="space-y-8">
-          <Gallery photos={product.photos.length ? product.photos : [""]} title={product.title} />
+          <Gallery photos={product.photos.length ? product.photos : [""]} title={localized(product.title, locale)} />
 
           <section>
             <h2 className="mb-3 text-lg font-bold text-fg">{t.product.description}</h2>
-            <p className="whitespace-pre-line leading-relaxed text-muted">{product.description || t.product.noDescription}</p>
+            <p className="whitespace-pre-line leading-relaxed text-muted">{localized(product.description, locale) || t.product.noDescription}</p>
           </section>
 
           <section className="rounded-2xl border border-line bg-surface p-5 shadow-soft sm:p-6">
@@ -181,7 +181,7 @@ export default async function ProductPage({ params }: Props) {
             </dl>
             {point ? (
               <div className="mt-5 h-72 overflow-hidden rounded-2xl border border-line">
-                <PointsMap points={[{ id: product.id, ...point, title: product.title, subtitle: product.pickup_address }]} center={point} zoom={15} fit={false} />
+                <PointsMap points={[{ id: product.id, ...point, title: localized(product.title, locale), subtitle: product.pickup_address }]} center={point} zoom={15} fit={false} />
               </div>
             ) : null}
           </section>
@@ -192,14 +192,9 @@ export default async function ProductPage({ params }: Props) {
             <div className="flex flex-wrap items-center gap-2">
               <ExpiryBadge date={product.expiry_date} t={t} />
               <StorageBadge storage={product.storage} min={product.temp_min} max={product.temp_max} t={t} />
-              {product.is_demo ? (
-                <Badge tone="navy" title={t.common.demoHint}>
-                  {t.common.demo}
-                </Badge>
-              ) : null}
               {!isAvailable ? <StatusBadge kind="product" status={product.status} t={t} /> : null}
             </div>
-            <h1 className="mt-4 text-2xl font-extrabold leading-tight text-fg sm:text-3xl">{product.title}</h1>
+            <h1 className="mt-4 text-2xl font-extrabold leading-tight text-fg sm:text-3xl">{localized(product.title, locale)}</h1>
             {category ? (
               <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-muted">
                 <CategoryIcon name={category.icon} className="size-4 text-brand-500" />
@@ -240,7 +235,7 @@ export default async function ProductPage({ params }: Props) {
               <p className="text-xs font-semibold uppercase tracking-wide text-subtle">{t.product.donor}</p>
               <p className="mt-2 flex items-center gap-2 text-base font-bold text-fg">
                 <Building2 className="size-5 text-brand-500" aria-hidden />
-                {org.name}
+                {localized(org.name, locale)}
               </p>
               <p className="mt-1 text-sm text-muted">
                 {t.orgTypes[org.org_type]} · {cityName(org.city, locale)}

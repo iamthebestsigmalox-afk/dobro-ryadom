@@ -4,9 +4,9 @@ import { cityName } from "@/lib/constants";
 import { formatDateTime, formatNumber, formatTime } from "@/lib/format";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
+import { localized } from "@/lib/content-i18n";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatCard } from "@/components/ui/stat-card";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -87,11 +87,10 @@ export default async function VolunteerPage({ searchParams }: { searchParams: Pr
                   <div className="p-5">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <p className="text-lg font-bold text-fg">{d.product_title}</p>
+                        <p className="text-lg font-bold text-fg">{localized(d.product_title, locale)}</p>
                         <p className="text-sm text-muted">{cityName(d.city, locale)}</p>
                       </div>
                       <div className="flex gap-1.5">
-                        {d.is_demo ? <Badge tone="navy">{t.common.demo}</Badge> : null}
                         <StatusBadge kind="delivery" status={d.status} t={t} />
                       </div>
                     </div>

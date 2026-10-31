@@ -1,4 +1,5 @@
 import { cityName, type Locale } from "@/lib/constants";
+import { localized } from "@/lib/content-i18n";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { fmt, type Dictionary } from "@/lib/i18n";
 
@@ -9,6 +10,8 @@ export function notificationText(type: string, payload: Payload, t: Dictionary, 
   const p: Record<string, string> = {};
   for (const [k, v] of Object.entries(payload ?? {})) p[k] = v === null || v === undefined ? "" : String(v);
 
+  // Названия товаров и организаций (title, donor, recipient, org_name…) — на языке интерфейса
+  for (const k of Object.keys(p)) if (p[k]) p[k] = localized(p[k], locale);
   if (p.unit) p.unit = t.units[p.unit as keyof Dictionary["units"]] ?? p.unit;
   if (p.quantity) p.quantity = formatNumber(Number(p.quantity), locale, 2);
   if (p.city) p.city = cityName(p.city, locale);

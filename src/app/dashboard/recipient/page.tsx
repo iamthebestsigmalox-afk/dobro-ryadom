@@ -11,6 +11,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { OrgStatusBanner } from "@/components/dashboard/org-status-banner";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { ReservationCard } from "@/components/dashboard/reservation-card";
+import { localized } from "@/lib/content-i18n";
 
 export default async function RecipientOverview() {
   const user = await requireRole(["recipient"]);
@@ -23,7 +24,7 @@ export default async function RecipientOverview() {
     <>
       <PageHeader
         title={fmt(t.dashboard.welcome, { name: user.profile.full_name.split(" ")[0] || "" })}
-        subtitle={user.org?.name}
+        subtitle={localized(user.org?.name, locale)}
         action={
           <Link href="/catalog" className={buttonClass("primary", "md")}>
             <Search className="size-4" aria-hidden /> {t.recipient.findProducts}

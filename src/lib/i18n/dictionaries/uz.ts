@@ -60,8 +60,6 @@ export const uz: Dictionary = {
     send: "Yuborish",
     sending: "Yuborilmoqda…",
     showAll: "Barchasini ko‘rish",
-    demo: "Demo",
-    demoHint: "Namoyish ma’lumotlari: platforma imkoniyatlarini ko‘rsatish uchun skript orqali yaratilgan",
     notSpecified: "Ko‘rsatilmagan",
     saved: "Saqlandi",
     actions: "Amallar",
@@ -215,7 +213,6 @@ export const uz: Dictionary = {
       activeOffers: "faol taklif",
       partners: "tasdiqlangan tashkilot",
       volunteers: "tasdiqlangan volontyor",
-      demoNote: "Hozir bazada namoyish ma’lumotlari bor — ular statistikada hisobga olinadi.",
     },
     urgent: {
       title: "Shoshilinch takliflar",

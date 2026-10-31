@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf3e4"/><stop offset="1" stop-color="#f0dcb8"/></linearGradient>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb48e"/><stop offset="1" stop-color="#b89d76"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9c4a1"/><stop offset="1" stop-color="#c8ad86"/></linearGradient>
+<radialGradient id="white" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f6efe2"/><stop offset="1" stop-color="#ddd0b8"/></radialGradient>
+<radialGradient id="brown" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ecbf92"/><stop offset=".7" stop-color="#d09962"/><stop offset="1" stop-color="#a86f3e"/></radialGradient>
+<path id="egg" d="M0 -58 C34 -58 46 -6 40 22 C34 52 14 62 0 62 C-14 62 -34 52 -40 22 C-46 -6 -34 -58 0 -58 Z"/>
+<ellipse id="shine" cx="-16" cy="-14" rx="7" ry="17" fill="#fff" fill-opacity=".65" transform="rotate(14 -16 -14)"/>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<ellipse cx="400" cy="522" rx="330" ry="34" fill="#6b5130" fill-opacity=".16"/>
+<path d="M100 250 L700 250 L730 350 L70 350 Z" fill="url(#wall)" stroke="#8c7352" stroke-width="4" stroke-linejoin="round"/>
+<path d="M70 350 L730 350 L750 450 L50 450 Z" fill="url(#floor)" stroke="#8c7352" stroke-width="4" stroke-linejoin="round"/>
+<g fill="#7d6444" fill-opacity=".5"><ellipse cx="220" cy="352" rx="60" ry="17"/><ellipse cx="400" cy="352" rx="60" ry="17"/><ellipse cx="580" cy="352" rx="60" ry="17"/></g>
+<g stroke-width="3">
+<use href="#egg" x="220" y="300" fill="url(#white)" stroke="#c9ba9f"/><use href="#shine" x="220" y="300"/>
+<use href="#egg" x="400" y="300" fill="url(#brown)" stroke="#8d5a2e"/><use href="#shine" x="400" y="300"/>
+<use href="#egg" x="580" y="300" fill="url(#white)" stroke="#c9ba9f"/><use href="#shine" x="580" y="300"/>
+</g>
+<g fill="#7d6444" fill-opacity=".5"><ellipse cx="200" cy="452" rx="66" ry="18"/><ellipse cx="400" cy="452" rx="66" ry="18"/><ellipse cx="600" cy="452" rx="66" ry="18"/></g>
+<g stroke-width="3">
+<use href="#egg" x="200" y="402" fill="url(#brown)" stroke="#8d5a2e"/><use href="#shine" x="200" y="402"/>
+<use href="#egg" x="400" y="402" fill="url(#white)" stroke="#c9ba9f"/><use href="#shine" x="400" y="402"/>
+<use href="#egg" x="600" y="402" fill="url(#brown)" stroke="#8d5a2e"/><use href="#shine" x="600" y="402"/>
+</g>
+<path d="M50 450 L750 450 L762 478 Q764 504 730 506 L70 506 Q36 504 38 478 Z" fill="url(#wall)" stroke="#8c7352" stroke-width="4" stroke-linejoin="round"/>
+<path d="M110 470 H690" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/>
+</svg>

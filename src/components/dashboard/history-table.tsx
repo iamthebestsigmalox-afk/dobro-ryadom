@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/constants";
 import type { OrgReservation } from "@/lib/data/dashboard";
 import { formatDate, formatNumber, formatQuantity } from "@/lib/format";
 import type { Dictionary } from "@/lib/i18n";
-import { Badge } from "@/components/ui/badge";
+import { localized } from "@/lib/content-i18n";
 import { EmptyState } from "@/components/ui/empty-state";
 
 export function HistoryTable({
@@ -48,10 +48,9 @@ export function HistoryTable({
               <tr key={r.id} className="align-top">
                 <td className="whitespace-nowrap px-4 py-3 text-muted">{formatDate(r.completed_at, locale)}</td>
                 <td className="px-4 py-3 font-medium text-fg">
-                  {r.product?.title}
-                  {r.is_demo ? <Badge tone="navy" className="ml-2">{t.common.demo}</Badge> : null}
+                  {localized(r.product?.title, locale)}
                 </td>
-                <td className="px-4 py-3 text-fg">{side === "donor" ? r.recipient?.name : r.donor?.name}</td>
+                <td className="px-4 py-3 text-fg">{localized(side === "donor" ? r.recipient?.name : r.donor?.name, locale)}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-fg">{r.product ? formatQuantity(r.quantity, r.product.unit, locale, t) : r.quantity}</td>
                 <td className="max-w-xs px-4 py-3 text-muted">{r.receipt_note ?? "—"}</td>
               </tr>

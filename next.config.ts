@@ -12,6 +12,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   turbopack: {
+    root: process.cwd(),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
@@ -20,6 +21,8 @@ const nextConfig: NextConfig = {
     },
   },
   experimental: {
+    // Открытые страницы хранятся в кэше браузера: повторные переходы мгновенные
+    staleTimes: { dynamic: 60, static: 300 },
     serverActions: {
       // Фото сжимаются в браузере до ~0.5 МБ, лимит с запасом на 5 фото
       bodySizeLimit: "12mb",

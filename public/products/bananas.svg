@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8dc"/><stop offset="1" stop-color="#fbe48e"/></linearGradient>
+<linearGradient id="peel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe95c"/><stop offset=".55" stop-color="#f7c82a"/><stop offset="1" stop-color="#d9a010"/></linearGradient>
+<g id="banana">
+<path d="M178 236 C210 470 520 530 668 290 C560 400 300 400 214 224 Z" fill="url(#peel)" stroke="#b98a0c" stroke-width="4" stroke-linejoin="round"/>
+<path d="M200 232 C245 430 500 475 662 292" fill="none" stroke="#b98a0c" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+<path d="M232 262 C290 395 470 415 590 335" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="9" stroke-linecap="round"/>
+<path d="M668 290 L688 274 L692 298 Z" fill="#4a3210"/>
+</g>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<ellipse cx="400" cy="505" rx="310" ry="36" fill="#7a5a10" fill-opacity=".14"/>
+<g transform="translate(-10 -22)">
+<use href="#banana" transform="rotate(-10 200 230)"/>
+<use href="#banana" transform="rotate(10 200 230)"/>
+<use href="#banana" transform="rotate(0 200 230)"/>
+<path d="M170 250 L150 190 Q190 165 232 196 L238 246 Q200 262 170 250 Z" fill="#7a5a22" stroke="#4a3210" stroke-width="4" stroke-linejoin="round"/>
+<path d="M162 196 Q190 180 222 200" fill="none" stroke="#a98640" stroke-width="4" stroke-linecap="round"/>
+</g>
+</svg>

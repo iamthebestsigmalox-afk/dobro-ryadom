@@ -4,6 +4,7 @@ import { publicStorageUrl } from "@/lib/supabase/config";
 // Путь в Storage или абсолютная https-ссылка (демо-данные, изображения категорий)
 export function photoUrl(path: string | null | undefined, width = 800): string | null {
   if (!path) return null;
+  if (path.startsWith("/")) return path; // файл из public/ (например /products/milk.svg)
   if (/^https:\/\/images\.unsplash\.com\//.test(path)) {
     const url = new URL(path);
     if (!url.search) {
@@ -20,5 +21,5 @@ export function photoUrl(path: string | null | undefined, width = 800): string |
 
 // Локальный Supabase (127.0.0.1) недоступен оптимизатору изображений Next.js
 export function isLocalImage(src: string): boolean {
-  return /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])/.test(src);
+  return src.startsWith("/") || /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])/.test(src);
 }

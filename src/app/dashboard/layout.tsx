@@ -4,6 +4,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Alert } from "@/components/ui/alert";
 import { Sidebar, type SidebarItem } from "@/components/dashboard/sidebar";
+import { localized } from "@/lib/content-i18n";
 
 export async function generateMetadata() {
   const { t } = await getI18n();
@@ -12,7 +13,7 @@ export async function generateMetadata() {
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const user = await requireUser("/dashboard");
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   const supabase = await createClient();
   const { count: unread } = await supabase
     .from("notifications")
@@ -50,7 +51,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   return (
     <div className="container-page grid flex-1 gap-6 py-6 sm:py-10 lg:grid-cols-[15rem_1fr] lg:gap-10">
-      <Sidebar title={user.org?.name ?? user.profile.full_name} subtitle={t.roles[role]} items={items} />
+      <Sidebar title={localized(user.org?.name, locale) ?? user.profile.full_name} subtitle={t.roles[role]} items={items} />
       <div className="min-w-0 space-y-6">
         {user.profile.is_blocked ? <Alert tone="danger">{t.dashboard.blocked}</Alert> : null}
         {children}

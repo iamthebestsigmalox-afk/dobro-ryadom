@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/constants";
 import type { OrgReservation } from "@/lib/data/dashboard";
 import { formatDateTime, formatQuantity } from "@/lib/format";
 import type { Dictionary } from "@/lib/i18n";
-import { Badge } from "@/components/ui/badge";
+import { localized } from "@/lib/content-i18n";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ProductImage } from "@/components/catalog/product-image";
 
@@ -42,14 +42,13 @@ export function ReservationCard({
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <Link href={`/catalog/${p?.id}`} className="font-bold text-fg hover:text-accent-text">
-                {p?.title}
+                {localized(p?.title, locale)}
               </Link>
               <p className="mt-0.5 text-sm text-muted">
                 {side === "donor" ? t.store.recipient : t.recipient.donor}: <span className="font-medium text-fg">{other?.name}</span>
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {r.is_demo ? <Badge tone="navy">{t.common.demo}</Badge> : null}
               <StatusBadge kind="reservation" status={r.status} t={t} />
             </div>
           </div>

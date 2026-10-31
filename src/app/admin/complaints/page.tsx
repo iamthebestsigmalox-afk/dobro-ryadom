@@ -3,6 +3,7 @@ import { Flag } from "lucide-react";
 import { adminHandleComplaint } from "@/actions/admin";
 import { formatDateTime } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
+import { localized } from "@/lib/content-i18n";
 import { createClient } from "@/lib/supabase/server";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -53,10 +54,10 @@ export default async function AdminComplaints({ searchParams }: { searchParams: 
                       {t.admin.complaintTarget}:{" "}
                       {c.product ? (
                         <Link href={`/catalog/${c.product.id}`} className="font-medium text-accent-text hover:underline">
-                          {c.product.title}
+                          {localized(c.product.title, locale)}
                         </Link>
                       ) : null}{" "}
-                      · {c.organization?.name}
+                      · {localized(c.organization?.name, locale)}
                       {c.product ? (
                         <>
                           {" "}

@@ -4,6 +4,7 @@ import { adminModerateProduct } from "@/actions/admin";
 import { cityName } from "@/lib/constants";
 import { formatDate, formatDateTime, formatQuantity, formatWindow, temperatureLabel } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
+import { localized } from "@/lib/content-i18n";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -67,14 +68,13 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <Link href={`/catalog/${p.id}`} className="text-lg font-bold text-fg hover:text-accent-text">
-                          {p.title}
+                          {localized(p.title, locale)}
                         </Link>
                         <p className="text-sm text-muted">
-                          {p.organization?.name} · {locale === "uz" ? p.category?.name_uz : p.category?.name_ru} · {cityName(p.city, locale)}
+                          {localized(p.organization?.name, locale)} · {locale === "uz" ? p.category?.name_uz : p.category?.name_ru} · {cityName(p.city, locale)}
                         </p>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
-                        {p.is_demo ? <Badge tone="navy">{t.common.demo}</Badge> : null}
                         <StatusBadge kind="product" status={p.status} t={t} />
                       </div>
                     </div>
@@ -120,7 +120,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
                         ))}
                       </div>
                     ) : null}
-                    {p.description ? <p className="mt-3 line-clamp-3 text-sm text-muted">{p.description}</p> : null}
+                    {p.description ? <p className="mt-3 line-clamp-3 text-sm text-muted">{localized(p.description, locale)}</p> : null}
                     {p.moderation_note ? (
                       <p className="mt-2 text-xs text-subtle">
                         {t.product.reviewNote}: {p.moderation_note} {p.reviewed_at ? `(${formatDateTime(p.reviewed_at, locale)})` : ""}

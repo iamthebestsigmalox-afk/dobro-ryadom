@@ -53,7 +53,6 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                   <td className="px-4 py-3 text-fg">{t.roles[u.role]}</td>
                   <td className="px-4 py-3 text-muted">{cityName(u.city, locale) || "—"}</td>
                   <td className="space-x-1 px-4 py-3">
-                    {u.is_demo ? <Badge tone="navy">{t.common.demo}</Badge> : null}
                     {u.is_blocked ? <Badge tone="red">{t.admin.blocked}</Badge> : null}
                     {u.role === "volunteer" ? (
                       u.is_verified ? <Badge tone="green">{t.admin.verified}</Badge> : <Badge tone="amber">{t.orgStatus.pending}</Badge>

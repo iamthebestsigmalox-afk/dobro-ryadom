@@ -12,6 +12,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { OrgStatusBanner } from "@/components/dashboard/org-status-banner";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { ReservationCard } from "@/components/dashboard/reservation-card";
+import { localized } from "@/lib/content-i18n";
 
 export default async function StoreOverview() {
   const user = await requireRole(["donor"]);
@@ -32,7 +33,7 @@ export default async function StoreOverview() {
     <>
       <PageHeader
         title={fmt(t.dashboard.welcome, { name: user.profile.full_name.split(" ")[0] || "" })}
-        subtitle={org?.name}
+        subtitle={localized(org?.name, locale)}
         action={
           org?.status === "verified" ? (
             <Link href="/dashboard/store/products/new" className={buttonClass("primary", "md")}>

@@ -4,6 +4,7 @@ import type { CatalogProduct } from "@/lib/data/catalog";
 import { cityName, type Locale } from "@/lib/constants";
 import { formatDate, formatNumber, formatWindow } from "@/lib/format";
 import type { Dictionary } from "@/lib/i18n";
+import { localized } from "@/lib/content-i18n";
 import { Badge } from "@/components/ui/badge";
 import { CategoryIcon } from "@/components/ui/category-icon";
 import { ExpiryBadge, StorageBadge } from "./badges";
@@ -19,16 +20,11 @@ export function ProductCard({ product, t, locale }: { product: CatalogProduct; t
       <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
         <ProductImage
           path={product.photos[0]}
-          alt={product.title}
+          alt={localized(product.title, locale)}
           className="transition duration-500 group-hover:scale-[1.04]"
         />
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
           <ExpiryBadge date={product.expiry_date} t={t} solid />
-          {product.is_demo ? (
-            <Badge tone="navy" title={t.common.demoHint}>
-              {t.common.demo}
-            </Badge>
-          ) : null}
         </div>
         {category ? (
           <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-navy-900 shadow-soft backdrop-blur dark:bg-navy-950/85 dark:text-white">
@@ -41,12 +37,12 @@ export function ProductCard({ product, t, locale }: { product: CatalogProduct; t
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <h3 className="line-clamp-2 text-base font-bold leading-snug text-fg">
           <Link href={`/catalog/${product.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
-            {product.title}
+            {localized(product.title, locale)}
           </Link>
         </h3>
         {org ? (
           <p className="mt-1 flex items-center gap-1 truncate text-sm text-muted">
-            {org.name}
+            {localized(org.name, locale)}
             {org.status === "verified" ? <BadgeCheck className="size-4 shrink-0 text-brand-500" aria-label={t.card.verifiedStore} /> : null}
           </p>
         ) : null}

@@ -33,7 +33,7 @@ if (!/127\.0\.0\.1|localhost/.test(URL) && !args.has("--allow-remote")) {
 
 const admin = createClient<Database>(URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
-const UNSPLASH = (id: string) => `https://images.unsplash.com/${id}`;
+const PRODUCT_IMG = (name: string) => `/products/${name}.svg`;
 const TASHKENT_TZ = "+05:00";
 
 function tashkentDate(offsetDays: number): string {
@@ -70,7 +70,7 @@ type DemoUser = {
 };
 
 const USERS: DemoUser[] = [
-  { key: "admin", role: "admin", full_name: "Демо Администратор", phone: "+998 90 000 00 01", city: "tashkent" },
+  { key: "admin", role: "admin", full_name: "Администратор", phone: "+998 90 000 00 01", city: "tashkent" },
   {
     key: "bakery",
     role: "donor",
@@ -79,11 +79,11 @@ const USERS: DemoUser[] = [
     city: "tashkent",
     org: {
       org_type: "bakery",
-      name: "Демо-пекарня «Тандыр и мука»",
-      legal_name: "ООО «Тандыр и мука» (демо)",
+      name: "Пекарня «Тандыр и мука»",
+      legal_name: "ООО «Тандыр и мука»",
       tax_id: "300000002",
       city: "tashkent",
-      address: "Юнусабад, 4-й квартал, 12 (демо-адрес)",
+      address: "Юнусабад, 4-й квартал, 12",
       lat: 41.3486,
       lng: 69.2869,
       working_hours: "Ежедневно 07:00–21:00",
@@ -98,11 +98,11 @@ const USERS: DemoUser[] = [
     city: "tashkent",
     org: {
       org_type: "supermarket",
-      name: "Демо-супермаркет «Свежий квартал»",
-      legal_name: "ООО «Свежий квартал» (демо)",
+      name: "Супермаркет «Свежий квартал»",
+      legal_name: "ООО «Свежий квартал»",
       tax_id: "300000003",
       city: "tashkent",
-      address: "Чиланзар, 9-й квартал, 5 (демо-адрес)",
+      address: "Чиланзар, 9-й квартал, 5",
       lat: 41.2856,
       lng: 69.2034,
       working_hours: "Ежедневно 08:00–23:00",
@@ -117,11 +117,11 @@ const USERS: DemoUser[] = [
     city: "samarkand",
     org: {
       org_type: "cafe",
-      name: "Демо-кафе «Зелёный дворик»",
-      legal_name: "ЧП «Зелёный дворик» (демо)",
+      name: "Кафе «Зелёный дворик»",
+      legal_name: "ЧП «Зелёный дворик»",
       tax_id: "300000004",
       city: "samarkand",
-      address: "ул. Университетская, 3 (демо-адрес)",
+      address: "ул. Университетская, 3",
       lat: 39.6548,
       lng: 66.9628,
       working_hours: "Пн–Сб 09:00–22:00",
@@ -137,11 +137,11 @@ const USERS: DemoUser[] = [
     verify: false,
     org: {
       org_type: "grocery",
-      name: "Демо-магазин «Махалля маркет»",
-      legal_name: "ЧП «Махалля маркет» (демо)",
+      name: "Магазин «Махалля маркет»",
+      legal_name: "ЧП «Махалля маркет»",
       tax_id: "300000005",
       city: "bukhara",
-      address: "ул. Накшбанди, 20 (демо-адрес)",
+      address: "ул. Накшбанди, 20",
       lat: 39.7747,
       lng: 64.4286,
       working_hours: "Ежедневно 08:00–20:00",
@@ -155,11 +155,11 @@ const USERS: DemoUser[] = [
     city: "tashkent",
     org: {
       org_type: "charity",
-      name: "Демо-фонд «Тёплый дом»",
-      legal_name: "ННО «Тёплый дом» (демо)",
+      name: "Фонд «Тёплый дом»",
+      legal_name: "ННО «Тёплый дом»",
       tax_id: "300000006",
       city: "tashkent",
-      address: "Мирабад, ул. Афросиаб, 7 (демо-адрес)",
+      address: "Мирабад, ул. Афросиаб, 7",
       lat: 41.2952,
       lng: 69.2787,
       working_hours: "Пн–Пт 09:00–18:00",
@@ -174,11 +174,11 @@ const USERS: DemoUser[] = [
     city: "tashkent",
     org: {
       org_type: "social_center",
-      name: "Демо-центр «Махалля помогает»",
-      legal_name: "ННО «Махалля помогает» (демо)",
+      name: "Центр «Махалля помогает»",
+      legal_name: "ННО «Махалля помогает»",
       tax_id: "300000007",
       city: "tashkent",
-      address: "Сергели, 6-й квартал, 14 (демо-адрес)",
+      address: "Сергели, 6-й квартал, 14",
       lat: 41.2275,
       lng: 69.2189,
       working_hours: "Ежедневно 10:00–19:00",
@@ -193,11 +193,11 @@ const USERS: DemoUser[] = [
     city: "samarkand",
     org: {
       org_type: "food_bank",
-      name: "Демо-банк еды «Рядом»",
-      legal_name: "ННО «Банк еды Рядом» (демо)",
+      name: "Банк еды «Рядом»",
+      legal_name: "ННО «Банк еды Рядом»",
       tax_id: "300000008",
       city: "samarkand",
-      address: "ул. Рудаки, 41 (демо-адрес)",
+      address: "ул. Рудаки, 41",
       lat: 39.6461,
       lng: 66.9437,
       working_hours: "Пн–Сб 09:00–17:00",
@@ -227,35 +227,35 @@ type DemoProduct = {
 };
 
 const PRODUCTS: DemoProduct[] = [
-  { org: "bakery", title: "Хлеб пшеничный нарезной", category: "bakery", quantity: 25, unit: "pcs", weight_kg: 12.5, boxes: 2, expiryIn: 1, photo: "photo-1598373182133-52452f7691ef", description: "Нарезной хлеб вчерашней выпечки в заводской упаковке. Мягкий, без признаков плесени.", allergens: "глютен" },
-  { org: "bakery", title: "Лепёшки тандырные (нон)", category: "bakery", quantity: 40, unit: "pcs", weight_kg: 20, boxes: 3, expiryIn: 1, photo: "photo-1509440159596-0249088772ff", description: "Тандырные лепёшки, испечённые сегодня утром. Упакованы в пакеты по 5 штук.", allergens: "глютен" },
-  { org: "bakery", title: "Круассаны со сливочным маслом", category: "bakery", quantity: 30, unit: "pcs", weight_kg: 2.4, boxes: 1, expiryIn: 0, photo: "photo-1555507036-ab1f4038808a", description: "Круассаны сегодняшней выпечки. Срок годности — до конца дня.", allergens: "глютен, молоко, яйца" },
-  { org: "bakery", title: "Ржаной хлеб цельнозерновой", category: "bakery", quantity: 15, unit: "pcs", weight_kg: 9, boxes: 1, expiryIn: 2, photo: "photo-1549931319-a545dcf3bc73", description: "Ржано-пшеничный хлеб на закваске, в индивидуальной упаковке.", allergens: "глютен" },
-  { org: "bakery", title: "Ассорти сладкой выпечки", category: "sweets", quantity: 20, unit: "pcs", weight_kg: 2, boxes: 1, expiryIn: 1, photo: "photo-1568254183919-78a4f43a2877", description: "Булочки с изюмом, маком и корицей. Без кремовых начинок.", allergens: "глютен, молоко, яйца, мак" },
-  { org: "market", title: "Яблоки сезонные", category: "fruits", quantity: 60, unit: "kg", boxes: 4, expiryIn: 6, expiry_kind: "best_before", photo: "photo-1567306226416-28f0efdc88ce", description: "Яблоки с небольшими внешними дефектами кожуры. Отобраны вручную, гнилых нет." },
-  { org: "market", title: "Набор овощей: морковь, картофель, перец", category: "vegetables", quantity: 45, unit: "kg", boxes: 3, expiryIn: 5, expiry_kind: "best_before", photo: "photo-1579113800032-c38bd7635818", description: "Овощи нестандартной формы — полностью пригодны для приготовления пищи." },
-  { org: "market", title: "Брокколи свежая", category: "vegetables", quantity: 8, unit: "kg", boxes: 1, expiryIn: 3, photo: "photo-1615485290382-441e4d049cb5", description: "Брокколи с последней поставки, хранилась в холодильной витрине." },
-  { org: "market", title: "Молоко 3,2% (пакеты по 1 л)", category: "dairy", quantity: 24, unit: "l", boxes: 2, expiryIn: 2, storage: "chilled", temp: [2, 6], photo: "photo-1550583724-b2692b85b150", description: "Пастеризованное молоко, упаковка без повреждений. Требует холодильника.", allergens: "молоко", reviewed: true },
-  { org: "market", title: "Йогурт натуральный", category: "dairy", quantity: 36, unit: "pcs", weight_kg: 4.5, boxes: 2, expiryIn: 1, storage: "chilled", temp: [2, 6], photo: "photo-1571212515416-fef01fc43637", description: "Йогурт в стаканчиках по 125 г. Срок годности истекает завтра.", allergens: "молоко", status: "pending_review" },
-  { org: "market", title: "Яйца куриные С1", category: "eggs", quantity: 180, unit: "pcs", weight_kg: 10.8, boxes: 2, expiryIn: 10, photo: "photo-1582722872445-44dc5f7e3c8f", description: "Лотки по 30 штук, целые, без трещин. Остаток после переупаковки." },
-  { org: "market", title: "Рис девзира", category: "grocery", quantity: 50, unit: "kg", boxes: 2, expiryIn: 45, expiry_kind: "best_before", photo: "photo-1586201375761-83865001e31c", description: "Мешки по 5 кг с потёртой внешней упаковкой. Внутренний пакет цел." },
-  { org: "market", title: "Консервы овощные", category: "canned", quantity: 48, unit: "pcs", weight_kg: 24, boxes: 2, expiryIn: 20, expiry_kind: "best_before", photo: "photo-1584263347416-85a696b4eda7", description: "Банки с помятыми этикетками, без вздутия и следов коррозии." },
-  { org: "market", title: "Бананы", category: "fruits", quantity: 25, unit: "kg", boxes: 2, expiryIn: 2, photo: "photo-1528825871115-3581a5387919", description: "Спелые бананы — лучше использовать в ближайшие 1–2 дня." },
-  { org: "cafe", title: "Салаты в контейнерах", category: "ready-meals", quantity: 20, unit: "pcs", weight_kg: 6, boxes: 1, expiryIn: 1, storage: "chilled", temp: [2, 6], photo: "photo-1512621776951-a57141f2eefd", description: "Салаты из свежих овощей без майонеза, приготовлены сегодня.", status: "pending_review" },
-  { org: "cafe", title: "Ланч-боксы с овощами и крупами", category: "ready-meals", quantity: 15, unit: "pcs", weight_kg: 6, boxes: 1, expiryIn: 1, storage: "chilled", temp: [2, 6], photo: "photo-1569420077790-afb136b3bb8c", description: "Ланч-боксы, приготовленные сегодня. Хранились в холодильнике при +4 °C.", reviewed: true },
-  { org: "cafe", title: "Клубника", category: "fruits", quantity: 6, unit: "kg", boxes: 1, expiryIn: 1, photo: "photo-1601004890684-d8cbf643f5f2", description: "Клубника для десертов: часть ягод мягкая, перебрана." },
-  { org: "cafe", title: "Черешня", category: "fruits", quantity: 10, unit: "kg", boxes: 1, expiryIn: 2, photo: "photo-1559181567-c3190ca9959b", description: "Черешня из закупки на неделю, перебрана и охлаждена." },
-  { org: "cafe", title: "Сыр твёрдый", category: "dairy", quantity: 4, unit: "kg", boxes: 1, expiryIn: 7, storage: "chilled", temp: [2, 6], photo: "photo-1486297678162-eb2a19b0a32d", description: "Нарезанный куском сыр в вакуумной упаковке.", allergens: "молоко" },
-  { org: "cafe", title: "Фруктовое ассорти", category: "fruits", quantity: 18, unit: "kg", boxes: 2, expiryIn: 3, photo: "photo-1619566636858-adf3ef46400b", description: "Ананасы, манго, киви и виноград. Отличное состояние." },
+  { org: "bakery", title: "Хлеб пшеничный нарезной", category: "bakery", quantity: 25, unit: "pcs", weight_kg: 12.5, boxes: 2, expiryIn: 1, photo: "bread-sliced", description: "Нарезной хлеб вчерашней выпечки в заводской упаковке. Мягкий, без признаков плесени.", allergens: "глютен" },
+  { org: "bakery", title: "Лепёшки тандырные (нон)", category: "bakery", quantity: 40, unit: "pcs", weight_kg: 20, boxes: 3, expiryIn: 1, photo: "lepyoshka", description: "Тандырные лепёшки, испечённые сегодня утром. Упакованы в пакеты по 5 штук.", allergens: "глютен" },
+  { org: "bakery", title: "Круассаны со сливочным маслом", category: "bakery", quantity: 30, unit: "pcs", weight_kg: 2.4, boxes: 1, expiryIn: 0, photo: "croissants", description: "Круассаны сегодняшней выпечки. Срок годности — до конца дня.", allergens: "глютен, молоко, яйца" },
+  { org: "bakery", title: "Ржаной хлеб цельнозерновой", category: "bakery", quantity: 15, unit: "pcs", weight_kg: 9, boxes: 1, expiryIn: 2, photo: "rye-bread", description: "Ржано-пшеничный хлеб на закваске, в индивидуальной упаковке.", allergens: "глютен" },
+  { org: "bakery", title: "Ассорти сладкой выпечки", category: "sweets", quantity: 20, unit: "pcs", weight_kg: 2, boxes: 1, expiryIn: 1, photo: "sweet-pastry", description: "Булочки с изюмом, маком и корицей. Без кремовых начинок.", allergens: "глютен, молоко, яйца, мак" },
+  { org: "market", title: "Яблоки сезонные", category: "fruits", quantity: 60, unit: "kg", boxes: 4, expiryIn: 6, expiry_kind: "best_before", photo: "apples", description: "Яблоки с небольшими внешними дефектами кожуры. Отобраны вручную, гнилых нет." },
+  { org: "market", title: "Набор овощей: морковь, картофель, перец", category: "vegetables", quantity: 45, unit: "kg", boxes: 3, expiryIn: 5, expiry_kind: "best_before", photo: "veg-set", description: "Овощи нестандартной формы — полностью пригодны для приготовления пищи." },
+  { org: "market", title: "Брокколи свежая", category: "vegetables", quantity: 8, unit: "kg", boxes: 1, expiryIn: 3, photo: "broccoli", description: "Брокколи с последней поставки, хранилась в холодильной витрине." },
+  { org: "market", title: "Молоко 3,2% (пакеты по 1 л)", category: "dairy", quantity: 24, unit: "l", boxes: 2, expiryIn: 2, storage: "chilled", temp: [2, 6], photo: "milk", description: "Пастеризованное молоко, упаковка без повреждений. Требует холодильника.", allergens: "молоко", reviewed: true },
+  { org: "market", title: "Йогурт натуральный", category: "dairy", quantity: 36, unit: "pcs", weight_kg: 4.5, boxes: 2, expiryIn: 1, storage: "chilled", temp: [2, 6], photo: "yogurt", description: "Йогурт в стаканчиках по 125 г. Срок годности истекает завтра.", allergens: "молоко", status: "pending_review" },
+  { org: "market", title: "Яйца куриные С1", category: "eggs", quantity: 180, unit: "pcs", weight_kg: 10.8, boxes: 2, expiryIn: 10, photo: "eggs", description: "Лотки по 30 штук, целые, без трещин. Остаток после переупаковки." },
+  { org: "market", title: "Рис девзира", category: "grocery", quantity: 50, unit: "kg", boxes: 2, expiryIn: 45, expiry_kind: "best_before", photo: "rice", description: "Мешки по 5 кг с потёртой внешней упаковкой. Внутренний пакет цел." },
+  { org: "market", title: "Консервы овощные", category: "canned", quantity: 48, unit: "pcs", weight_kg: 24, boxes: 2, expiryIn: 20, expiry_kind: "best_before", photo: "canned-veg", description: "Банки с помятыми этикетками, без вздутия и следов коррозии." },
+  { org: "market", title: "Бананы", category: "fruits", quantity: 25, unit: "kg", boxes: 2, expiryIn: 2, photo: "bananas", description: "Спелые бананы — лучше использовать в ближайшие 1–2 дня." },
+  { org: "cafe", title: "Салаты в контейнерах", category: "ready-meals", quantity: 20, unit: "pcs", weight_kg: 6, boxes: 1, expiryIn: 1, storage: "chilled", temp: [2, 6], photo: "salads", description: "Салаты из свежих овощей без майонеза, приготовлены сегодня.", status: "pending_review" },
+  { org: "cafe", title: "Ланч-боксы с овощами и крупами", category: "ready-meals", quantity: 15, unit: "pcs", weight_kg: 6, boxes: 1, expiryIn: 1, storage: "chilled", temp: [2, 6], photo: "lunchbox", description: "Ланч-боксы, приготовленные сегодня. Хранились в холодильнике при +4 °C.", reviewed: true },
+  { org: "cafe", title: "Клубника", category: "fruits", quantity: 6, unit: "kg", boxes: 1, expiryIn: 1, photo: "strawberries", description: "Клубника для десертов: часть ягод мягкая, перебрана." },
+  { org: "cafe", title: "Черешня", category: "fruits", quantity: 10, unit: "kg", boxes: 1, expiryIn: 2, photo: "cherries", description: "Черешня из закупки на неделю, перебрана и охлаждена." },
+  { org: "cafe", title: "Сыр твёрдый", category: "dairy", quantity: 4, unit: "kg", boxes: 1, expiryIn: 7, storage: "chilled", temp: [2, 6], photo: "cheese", description: "Нарезанный куском сыр в вакуумной упаковке.", allergens: "молоко" },
+  { org: "cafe", title: "Фруктовое ассорти", category: "fruits", quantity: 18, unit: "kg", boxes: 2, expiryIn: 3, photo: "fruit-mix", description: "Ананасы, манго, киви и виноград. Отличное состояние." },
 ];
 
 // Завершённые передачи прошлых дней (для истории и статистики)
 const HISTORY = [
-  { donor: "bakery", recipient: "fund", title: "Хлеб и лепёшки", category: "bakery", quantity: 60, unit: "pcs" as const, weight_kg: 30, ago: 12, photo: "photo-1517433670267-08bbd4be890f", note: "Хлеб и лепёшки получили ещё тёплыми — раздали 40 семьям в махалле. Спасибо пекарне за регулярную помощь!" },
-  { donor: "market", recipient: "center", title: "Овощи для социальной столовой", category: "vegetables", quantity: 80, unit: "kg" as const, ago: 7, photo: "photo-1557844352-761f2565b576", note: "Овощи отличного качества: на неделю хватило на обеды для 120 подопечных центра." },
-  { donor: "market", recipient: "fund", title: "Молочные продукты", category: "dairy", quantity: 30, unit: "l" as const, ago: 4, photo: "photo-1550583724-b2692b85b150", note: "Молоко привезли в термосумке, всё по правилам. Дети из многодетных семей получили его в тот же день.", storage: "chilled" as const },
-  { donor: "cafe", recipient: "foodbank", title: "Фрукты", category: "fruits", quantity: 25, unit: "kg" as const, ago: 2, photo: "photo-1610832958506-aa56368176cf", note: "Фрукты раздали в доме престарелых. Всё было свежим — спасибо кафе за оперативность!" },
-  { donor: "bakery", recipient: "center", title: "Выпечка", category: "bakery", quantity: 35, unit: "pcs" as const, weight_kg: 7, ago: 1, photo: "photo-1568254183919-78a4f43a2877", note: null },
+  { donor: "bakery", recipient: "fund", title: "Хлеб и лепёшки", category: "bakery", quantity: 60, unit: "pcs" as const, weight_kg: 30, ago: 12, photo: "lepyoshka", note: "Хлеб и лепёшки получили ещё тёплыми — раздали 40 семьям в махалле. Спасибо пекарне за регулярную помощь!" },
+  { donor: "market", recipient: "center", title: "Овощи для социальной столовой", category: "vegetables", quantity: 80, unit: "kg" as const, ago: 7, photo: "veg-set", note: "Овощи отличного качества: на неделю хватило на обеды для 120 подопечных центра." },
+  { donor: "market", recipient: "fund", title: "Молочные продукты", category: "dairy", quantity: 30, unit: "l" as const, ago: 4, photo: "milk", note: "Молоко привезли в термосумке, всё по правилам. Дети из многодетных семей получили его в тот же день.", storage: "chilled" as const },
+  { donor: "cafe", recipient: "foodbank", title: "Фрукты", category: "fruits", quantity: 25, unit: "kg" as const, ago: 2, photo: "fruit-mix", note: "Фрукты раздали в доме престарелых. Всё было свежим — спасибо кафе за оперативность!" },
+  { donor: "bakery", recipient: "center", title: "Выпечка", category: "bakery", quantity: 35, unit: "pcs" as const, weight_kg: 7, ago: 1, photo: "sweet-pastry", note: null },
 ];
 
 function fail(step: string, error: { message: string } | null) {
@@ -367,7 +367,7 @@ async function seed() {
       pickup_from: new Date(now - 3_600_000).toISOString(),
       pickup_until: new Date(until).toISOString(),
       pickup_notes: "Подойдите к администратору смены, назовите номер брони.",
-      photos: [UNSPLASH(p.photo)],
+      photos: [PRODUCT_IMG(p.photo)],
       status: p.status ?? "published",
       reviewed_at: p.reviewed ? daysAgo(0, 9) : null,
       reviewed_by: p.reviewed ? ids.admin.user : null,
@@ -392,7 +392,7 @@ async function seed() {
         created_by: ids[h.donor].user,
         category_id: cat(h.category),
         title: h.title,
-        description: "Завершённая демо-передача.",
+        description: "Завершённая передача.",
         quantity: h.quantity,
         quantity_available: 0,
         unit: h.unit,
@@ -410,7 +410,7 @@ async function seed() {
         lng: donor.lng,
         pickup_from: daysAgo(h.ago, 9),
         pickup_until: daysAgo(h.ago, 20),
-        photos: [UNSPLASH(h.photo)],
+        photos: [PRODUCT_IMG(h.photo)],
         status: "completed",
         published_at: daysAgo(h.ago, 9),
         is_demo: true,
@@ -488,7 +488,7 @@ async function seed() {
           reporter_id: ids.center.user,
           product_id: bananas,
           reason: "wrong_info",
-          details: "На фото зелёные бананы, а по описанию спелые — просим уточнить состояние (демо-жалоба).",
+          details: "На фото зелёные бананы, а по описанию спелые — просим уточнить состояние.",
         })
       ).error,
     );
