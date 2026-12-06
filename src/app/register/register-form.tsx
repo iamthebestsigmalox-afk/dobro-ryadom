@@ -134,7 +134,7 @@ export function RegisterForm({ initialRole }: { initialRole: Role }) {
             <Input id="reg-email" name="email" type="email" autoComplete="email" required aria-invalid={!!fe.email} />
           </Field>
           <Field label={t.auth.password} htmlFor="reg-password" required hint={t.auth.passwordHint} error={fe.password} className="sm:col-span-2">
-            <Input id="reg-password" name="password" type="password" autoComplete="new-password" minLength={8} required aria-invalid={!!fe.password} />
+            <Input id="reg-password" name="password" type="password" autoComplete="new-password" minLength={4} required aria-invalid={!!fe.password} />
           </Field>
         </div>
       </div>

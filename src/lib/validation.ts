@@ -72,10 +72,8 @@ export function registerSchema(t: Dictionary) {
     email: z.email(t.validation.email).max(254, t.validation.max),
     password: z
       .string()
-      .min(8, t.validation.password)
-      .max(72, t.validation.max)
-      .regex(/[A-Za-zА-Яа-яЁё]/, t.validation.password)
-      .regex(/\d/, t.validation.password),
+      .min(4, t.validation.password)
+      .max(72, t.validation.max),
     city: z.enum(CITY_SLUGS, t.validation.required),
     agree: z.literal("on", t.validation.agree),
   });

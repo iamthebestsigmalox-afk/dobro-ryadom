@@ -15,7 +15,7 @@ export default async function ResetPasswordPage() {
   const { t } = await getI18n();
   return (
     <AuthShell title={t.auth.resetTitle}>
-      <PasswordForm />
+      <PasswordForm mode="reset" />
     </AuthShell>
   );
 }

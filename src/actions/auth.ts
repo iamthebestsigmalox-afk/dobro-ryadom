@@ -4,8 +4,11 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { dashboardPath } from "@/lib/auth";
+import { clearRecoveryCookie, hasRecoveryCookie } from "@/lib/recovery-cookie";
 import { getI18n } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n";
 import { errorText } from "@/lib/errors";
 import { fieldErrors, formToObject, orgSchema, registerSchema } from "@/lib/validation";
 import type { ActionState, UserRole } from "@/lib/types";
@@ -118,17 +121,36 @@ export async function requestPasswordReset(_prev: ActionState, formData: FormDat
 
 export async function updatePassword(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { t } = await getI18n();
+
+  // Пароли читаем из FormData без trim: пробелы в пароле значимы.
+  const read = (key: string) => {
+    const value = formData.get(key);
+    return typeof value === "string" ? value : "";
+  };
+
+  // "change" — смена пароля в настройках (нужен текущий пароль).
+  // "reset" — установка нового пароля по ссылке восстановления (пользователь уже авторизован ссылкой).
+  const mode = read("mode") === "reset" ? "reset" : "change";
+  const currentPassword = read("current-password");
+  const newPassword = read("new-password");
+  const confirmPassword = read("confirm-password");
+
   const parsed = z
     .object({
-      password: z
-        .string()
-        .min(8, t.validation.password)
-        .max(72, t.validation.max)
-        .regex(/[A-Za-zА-Яа-яЁё]/, t.validation.password)
-        .regex(/\d/, t.validation.password),
+      newPassword: z.string().min(4, t.validation.password).max(72, t.validation.max),
+      confirmPassword: z.string().min(1, t.validation.required),
     })
-    .safeParse(formToObject(formData));
+    .safeParse({ newPassword, confirmPassword });
+
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrors(parsed.error) };
+
+  if (mode === "change" && !currentPassword) {
+    return { ok: false, fieldErrors: { current: t.validation.required } };
+  }
+
+  if (newPassword !== confirmPassword) {
+    return { ok: false, fieldErrors: { confirm: t.auth.passwordsDoNotMatch } };
+  }
 
   const supabase = await createClient();
   const {
@@ -136,7 +158,96 @@ export async function updatePassword(_prev: ActionState, formData: FormData): Pr
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: t.errors.AUTH_REQUIRED };
 
-  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
-  if (error) return { ok: false, error: errorText(error, t) };
-  return { ok: true, message: t.auth.resetSuccess };
+  try {
+    if (mode === "reset") {
+      // mode из FormData — не доказательство права на сброс. Требуем
+      // подписанный серверный маркер, который ставится только после
+      // проверки recovery-ссылки в /auth/callback или /auth/confirm.
+      // Обычная авторизованная сессия этот режим использовать не может.
+      if (!(await hasRecoveryCookie(user.id))) {
+        return { ok: false, error: t.auth.resetLinkInvalid };
+      }
+    } else {
+      if (currentPassword === newPassword) {
+        return { ok: false, fieldErrors: { new: t.auth.passwordSameAsCurrent } };
+      }
+
+      // Повторная аутентификация: подтверждаем, что пользователь знает текущий пароль.
+      // Активной сессии недостаточно.
+      if (!user.email) return { ok: false, error: t.auth.authError };
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: currentPassword,
+      });
+      if (signInError) {
+        return { ok: false, fieldErrors: { current: t.auth.incorrectCurrentPassword } };
+      }
+    }
+
+    // Атомарно резервируем слот смены пароля в защищённой таблице.
+    // Проверка и захват выполняются одной операцией в БД, поэтому два
+    // параллельных запроса не могут одновременно пройти кулдаун даже на
+    // разных инстансах Vercel. Таблица недоступна anon/authenticated.
+    const admin = createAdminClient();
+    const { data: claimData, error: claimError } = await admin.rpc("claim_password_change", {
+      p_user_id: user.id,
+    });
+
+    if (claimError) {
+      console.error("password cooldown claim failed");
+      return { ok: false, error: t.auth.passwordChangeError };
+    }
+
+    const claim = (Array.isArray(claimData) ? claimData[0] : claimData) as
+      | { allowed?: boolean; retry_after_seconds?: number; claim_token?: string | null }
+      | null;
+
+    if (!claim?.allowed || !claim.claim_token) {
+      const seconds = claim?.retry_after_seconds ?? 5 * 60;
+      const minutes = Math.max(1, Math.ceil(seconds / 60));
+      return { ok: false, error: fmt(t.auth.passwordChangeTooFrequent, { minutes }) };
+    }
+
+    // Сам пароль передаётся только в Supabase Auth. В приложении, логах
+    // и базе данных он не сохраняется.
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+
+    if (error) {
+      // Слот освобождаем только при явном отказе (4xx), когда пароль точно
+      // не изменён. При 5xx/сетевой ошибке состояние неизвестно, поэтому
+      // безопаснее оставить резерв и закрыть повтор на кулдаун.
+      if (error.status && error.status >= 400 && error.status < 500) {
+        await admin.rpc("release_password_change", {
+          p_user_id: user.id,
+          p_claim_token: claim.claim_token,
+        });
+      }
+
+      const message =
+        error.status === 429
+          ? fmt(t.auth.passwordChangeTooFrequent, { minutes: 5 })
+          : t.auth.passwordChangeError;
+      return { ok: false, error: message };
+    }
+
+    // Фиксируем время успешной смены: именно оно задаёт следующий кулдаун.
+    const { error: confirmError } = await admin.rpc("confirm_password_change", {
+      p_user_id: user.id,
+      p_claim_token: claim.claim_token,
+    });
+    if (confirmError) {
+      // Пароль уже изменён, поэтому не показываем пользователю ложную ошибку.
+      console.error("password cooldown confirm failed");
+    }
+
+    // Одноразовость: после успешного сброса маркер удаляем. Повторный сброс
+    // потребует новой recovery-ссылки.
+    if (mode === "reset") await clearRecoveryCookie();
+
+    return { ok: true, message: t.auth.passwordChanged };
+  } catch {
+    // Не выводим объект ошибки: в нём могут быть детали запроса.
+    console.error("updatePassword failed");
+    return { ok: false, error: t.auth.authError };
+  }
 }
