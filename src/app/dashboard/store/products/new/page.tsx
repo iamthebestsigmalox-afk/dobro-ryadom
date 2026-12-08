@@ -7,7 +7,7 @@ import { ProductForm } from "@/components/forms/product-form";
 import { productFormDefaults } from "@/lib/product-defaults";
 
 export default async function NewProductPage() {
-  const user = await requireRole(["donor"]);
+  const user = await requireRole(["donor", "recipient"]);
   const { t } = await getI18n();
   const categories = await getCategories();
   const org = user.org;

@@ -5,15 +5,28 @@ import { cityName, type Locale } from "@/lib/constants";
 import { formatDate, formatNumber, formatWindow } from "@/lib/format";
 import type { Dictionary } from "@/lib/i18n";
 import { localized } from "@/lib/content-i18n";
+import { isTestProductId } from "@/lib/test-mode";
 import { Badge } from "@/components/ui/badge";
 import { CategoryIcon } from "@/components/ui/category-icon";
 import { ExpiryBadge, StorageBadge } from "./badges";
 import { ProductImage } from "./product-image";
 
-export function ProductCard({ product, t, locale }: { product: CatalogProduct; t: Dictionary; locale: Locale }) {
+export function ProductCard({
+  product,
+  t,
+  locale,
+  preload = false,
+}: {
+  product: CatalogProduct;
+  t: Dictionary;
+  locale: Locale;
+  /** Загружать фото сразу: для первой карточки выше линии сгиба (LCP). */
+  preload?: boolean;
+}) {
   const category = product.category;
   const org = product.organization;
   const unit = t.units[product.unit as keyof Dictionary["units"]];
+  const isTest = isTestProductId(product.id);
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-soft transition duration-300 hover:-translate-y-1 hover:border-brand-300/60 hover:shadow-lift">
@@ -21,10 +34,16 @@ export function ProductCard({ product, t, locale }: { product: CatalogProduct; t
         <ProductImage
           path={product.photos[0]}
           alt={localized(product.title, locale)}
+          preload={preload}
           className="transition duration-500 group-hover:scale-[1.04]"
         />
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
           <ExpiryBadge date={product.expiry_date} t={t} solid />
+          {isTest ? (
+            <Badge tone="amber" className="bg-white/95 shadow-soft backdrop-blur dark:bg-navy-950/85">
+              ТЕСТ
+            </Badge>
+          ) : null}
         </div>
         {category ? (
           <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-navy-900 shadow-soft backdrop-blur dark:bg-navy-950/85 dark:text-white">

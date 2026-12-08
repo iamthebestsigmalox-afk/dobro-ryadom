@@ -18,7 +18,7 @@ const GROUPS = {
 export default async function StoreReservations({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab: rawTab } = await searchParams;
   const tab = (rawTab && rawTab in GROUPS ? rawTab : "pending") as keyof typeof GROUPS;
-  const user = await requireRole(["donor"]);
+  const user = await requireRole(["donor", "recipient"]);
   const { t, locale } = await getI18n();
   const all = user.org ? await getOrgReservations(user.org.id, "donor") : [];
   const list = all.filter((r) => (GROUPS[tab] as readonly string[]).includes(r.status));

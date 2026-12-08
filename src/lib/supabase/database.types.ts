@@ -330,6 +330,9 @@ isOneToOne: false
 "_trusted":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"admin_create_product":
+{ Args: { "p_allergens": string | null,"p_boxes_count": number | null,"p_category_id": number,"p_city": string,"p_description": string | null,"p_expiry_date": string,"p_expiry_kind": string,"p_intent": string,"p_labeling_present": boolean,"p_lat": number | null,"p_lng": number | null,"p_org_id": string,"p_packaging_intact": boolean,"p_photos": string[],"p_pickup_address": string,"p_pickup_from": string,"p_pickup_notes": string | null,"p_pickup_until": string,"p_production_date": string | null,"p_quantity": number,"p_storage": string,"p_storage_confirmed": boolean,"p_temp_max": number | null,"p_temp_min": number | null,"p_title": string,"p_unit": string,"p_weight_kg": number | null }; Returns: string
+                           },
 "admin_handle_complaint":
 { Args: { "p_block_product"?: boolean,"p_complaint_id": string,"p_resolution"?: string,"p_status": Database["public"]['Enums']["complaint_status"] }; Returns: undefined
                            },

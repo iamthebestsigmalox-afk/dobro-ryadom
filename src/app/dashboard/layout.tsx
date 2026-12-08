@@ -35,6 +35,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   } else if (role === "recipient") {
     items = [
       { href: "/dashboard/recipient", label: t.dashboard.overview, icon: "overview", exact: true },
+      { href: "/dashboard/store/products", label: t.dashboard.myProducts, icon: "products", exact: true },
+      { href: "/dashboard/store/products/new", label: t.dashboard.newProduct, icon: "newProduct" },
+      { href: "/dashboard/store/reservations", label: t.dashboard.incomingReservations, icon: "reservations" },
       { href: "/dashboard/recipient/reservations", label: t.dashboard.reservations, icon: "reservations" },
       { href: "/dashboard/recipient/history", label: t.dashboard.history, icon: "history" },
       { href: "/dashboard/recipient/profile", label: t.dashboard.orgProfile, icon: "org" },

@@ -5,7 +5,7 @@ import { HistoryTable } from "@/components/dashboard/history-table";
 import { PageHeader } from "@/components/dashboard/page-header";
 
 export default async function StoreHistory() {
-  const user = await requireRole(["donor"]);
+  const user = await requireRole(["donor", "recipient"]);
   const { t, locale } = await getI18n();
   const rows = user.org ? await getOrgReservations(user.org.id, "donor", ["completed"]) : [];
   return (

@@ -15,7 +15,7 @@ import { ReservationCard } from "@/components/dashboard/reservation-card";
 import { localized } from "@/lib/content-i18n";
 
 export default async function StoreOverview() {
-  const user = await requireRole(["donor"]);
+  const user = await requireRole(["donor", "recipient"]);
   const { t, locale } = await getI18n();
   const org = user.org;
   const supabase = await createClient();

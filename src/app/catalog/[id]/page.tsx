@@ -23,6 +23,7 @@ import { formatDate, formatDateTime, formatNumber, formatWindow, temperatureLabe
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
+import { isTestProductId } from "@/lib/test-mode";
 import { Alert } from "@/components/ui/alert";
 import { buttonClass } from "@/components/ui/button";
 import { CategoryIcon } from "@/components/ui/category-icon";
@@ -49,6 +50,7 @@ export default async function ProductPage({ params }: Props) {
   if (!product) notFound();
 
   const supabase = await createClient();
+  const isTestProduct = isTestProductId(product.id);
   const org = product.organization;
   const category = product.category;
   const unit = t.units[product.unit as keyof typeof t.units];
@@ -123,6 +125,13 @@ export default async function ProductPage({ params }: Props) {
         <ChevronRight className="size-4" aria-hidden />
         <span className="truncate text-fg">{localized(product.title, locale)}</span>
       </nav>
+
+      {isTestProduct ? (
+        <Alert tone="warning" className="mb-6" title="Тестовый товар">
+          Демонстрационные данные из локального набора. В production Supabase ничего не записывается;
+          бронирование и жалобы для тестовых товаров отключены.
+        </Alert>
+      ) : null}
 
       <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr]">
         <div className="space-y-8">
@@ -266,13 +275,20 @@ export default async function ProductPage({ params }: Props) {
             </div>
           ) : null}
 
-          {user && !isOwner ? <ComplaintForm productId={product.id} /> : null}
+          {user && !isOwner && !isTestProduct ? <ComplaintForm productId={product.id} /> : null}
         </aside>
       </div>
     </div>
   );
 
   function BookingPanel() {
+    if (isTestProduct) {
+      return (
+        <Alert tone="info">
+          Тестовый режим: бронирование отключено. Товар существует только в локальном наборе и не связан с Supabase.
+        </Alert>
+      );
+    }
     if (isOwner) {
       return (
         <div className="space-y-3">

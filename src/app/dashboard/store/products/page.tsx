@@ -21,7 +21,7 @@ const FILTERS = ["all", "published", "pending_review", "draft", "reserved", "com
 
 export default async function StoreProducts({ searchParams }: { searchParams: Promise<{ status?: string; saved?: string }> }) {
   const { status = "all", saved } = await searchParams;
-  const user = await requireRole(["donor"]);
+  const user = await requireRole(["donor", "recipient"]);
   const { t, locale } = await getI18n();
   const supabase = await createClient();
 

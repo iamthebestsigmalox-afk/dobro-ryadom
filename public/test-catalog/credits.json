@@ -1,0 +1,92 @@
+[
+  {
+    "base": "01-red-apples",
+    "title": "Apple",
+    "description": "Edible fruit",
+    "page": "https://en.wikipedia.org/wiki/Apple",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Pink_lady_and_cross_section.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "bytes": 597012,
+    "type": "image/jpeg"
+  },
+  {
+    "base": "02-tomatoes",
+    "title": "Tomato",
+    "description": "Edible berry",
+    "page": "https://en.wikipedia.org/wiki/Tomato",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Tomato_je.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "bytes": 238015,
+    "type": "image/jpeg"
+  },
+  {
+    "base": "03-potatoes",
+    "title": "Potato",
+    "description": "Starchy tuber used as a staple food",
+    "page": "https://en.wikipedia.org/wiki/Potato",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Patates.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "bytes": 1224000,
+    "type": "image/jpeg"
+  },
+  {
+    "base": "04-carrots",
+    "title": "Carrot",
+    "description": "Root vegetable",
+    "page": "https://en.wikipedia.org/wiki/Carrot",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Vegetable-Carrot-Bundle-wStalks.jpg/3840px-Vegetable-Carrot-Bundle-wStalks.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "bytes": 1278163,
+    "type": "image/jpeg"
+  },
+  {
+    "base": "05-cucumbers",
+    "title": "Cucumber",
+    "description": "Species of flowering plant with edible fruits",
+    "page": "https://en.wikipedia.org/wiki/Cucumber",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/ARS_cucumber.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "bytes": 2078591,
+    "type": "image/jpeg"
+  },
+  {
+    "base": "06-bread",
+    "title": "Sourdough",
+    "description": null,
+    "page": "https://en.wikipedia.org/wiki/Sourdough",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Sourdough_Bread_Loaf.jpg/3840px-Sourdough_Bread_Loaf.jpg",
+    "bytes": 2230516,
+    "type": "image/jpeg"
+  },
+  {
+    "base": "07-milk",
+    "title": "Milk",
+    "description": "Nutrient-rich liquid produced by mammals",
+    "page": "https://en.wikipedia.org/wiki/Milk",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Glass_of_Milk_%2833657535532%29.jpg/1280px-Glass_of_Milk_%2833657535532%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "bytes": 240796,
+    "type": "image/jpeg"
+  },
+  {
+    "base": "08-eggs",
+    "title": "Egg carton",
+    "description": null,
+    "page": "https://en.wikipedia.org/wiki/Egg_carton",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Eierdoosmet10eierengevuld2010.jpg",
+    "bytes": 3289133,
+    "type": "image/jpeg"
+  },
+  {
+    "base": "09-oranges",
+    "title": "Orange (fruit)",
+    "description": "Citrus fruit",
+    "page": "https://en.wikipedia.org/wiki/Orange_(fruit)",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Oranges_-_whole-halved-segment.jpg/3840px-Oranges_-_whole-halved-segment.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "bytes": 1208081,
+    "type": "image/jpeg"
+  },
+  {
+    "base": "10-rice",
+    "title": "Jasmine rice",
+    "description": null,
+    "page": "https://en.wikipedia.org/wiki/Jasmine_rice",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/2014_uncooked_Thai_jasmine_rice.jpg",
+    "bytes": 703960,
+    "type": "image/jpeg"
+  }
+]

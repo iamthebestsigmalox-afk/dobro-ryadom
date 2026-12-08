@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClipboardList, Gauge, Leaf, PackageCheck, Search } from "lucide-react";
+import { ClipboardList, Gauge, Leaf, PackageCheck, PackagePlus, Search } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { ACTIVE_RESERVATION, getOrgReservations, savedKg } from "@/lib/data/dashboard";
 import { formatNumber } from "@/lib/format";
@@ -26,9 +26,16 @@ export default async function RecipientOverview() {
         title={fmt(t.dashboard.welcome, { name: user.profile.full_name.split(" ")[0] || "" })}
         subtitle={localized(user.org?.name, locale)}
         action={
-          <Link href="/catalog" className={buttonClass("primary", "md")}>
-            <Search className="size-4" aria-hidden /> {t.recipient.findProducts}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            {user.org && (user.org.status === "verified" || user.org.status === "pending") ? (
+              <Link href="/dashboard/store/products/new" className={buttonClass("primary", "md")}>
+                <PackagePlus className="size-4" aria-hidden /> {t.dashboard.newProduct}
+              </Link>
+            ) : null}
+            <Link href="/catalog" className={buttonClass("secondary", "md")}>
+              <Search className="size-4" aria-hidden /> {t.recipient.findProducts}
+            </Link>
+          </div>
         }
       />
       <OrgStatusBanner org={user.org} t={t} profileHref="/dashboard/recipient/profile" />

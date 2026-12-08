@@ -3,6 +3,8 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { PAGE_SIZE } from "@/lib/constants";
 import { toTashkentDate } from "@/lib/format";
+import { isTestCatalogEnabled, isTestProductId } from "@/lib/test-mode";
+import { getTestCategories, getTestProduct } from "@/lib/data/test-catalog";
 import type { Category, PublicStats } from "@/lib/types";
 
 // Поля карточки продукта (для каталога, главной и карты)
@@ -22,7 +24,17 @@ export type CatalogFilters = {
 export const getCategories = cache(async (): Promise<Category[]> => {
   const supabase = await createClient();
   const { data } = await supabase.from("categories").select("*").eq("is_active", true).order("sort_order");
-  return data ?? [];
+  const categories = data ?? [];
+  if (!isTestCatalogEnabled()) return categories;
+
+  // В тестовом режиме к реальным категориям добавляем те, что нужны локальным товарам.
+  const merged = [...categories];
+  for (const testCategory of getTestCategories()) {
+    if (!merged.some((category) => category.slug === testCategory.slug)) {
+      merged.push(testCategory as unknown as Category);
+    }
+  }
+  return merged;
 });
 
 export const getPublicStats = cache(async (): Promise<PublicStats> => {
@@ -67,6 +79,10 @@ function sanitizeQuery(q: string): string {
 }
 
 export async function searchProducts(filters: CatalogFilters) {
+  return searchProductsFromDb(filters);
+}
+
+async function searchProductsFromDb(filters: CatalogFilters) {
   const supabase = await createClient();
   const categories = await getCategories();
   const page = Math.max(1, Math.min(500, filters.page ?? 1));
@@ -136,6 +152,13 @@ export async function getSuccessStories(limit = 6) {
 
 export async function getProduct(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  if (isTestCatalogEnabled() && isTestProductId(id)) {
+    return getTestProduct(id) as unknown as Awaited<ReturnType<typeof getProductFromDb>>;
+  }
+  return getProductFromDb(id);
+}
+
+async function getProductFromDb(id: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("products")

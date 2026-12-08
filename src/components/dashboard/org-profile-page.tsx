@@ -8,8 +8,10 @@ import { OrgForm } from "@/components/forms/org-form";
 import { OrgStatusBanner } from "./org-status-banner";
 import { PageHeader } from "./page-header";
 
-export async function OrgProfilePage({ kind }: { kind: "donor" | "recipient" }) {
-  const user = await requireRole([kind]);
+export async function OrgProfilePage({ kind }: { kind?: "donor" | "recipient" } = {}) {
+  const user = await requireRole(kind ? [kind] : ["donor", "recipient"]);
+  const resolvedKind: "donor" | "recipient" =
+    kind ?? user.org?.kind ?? (user.profile.role === "recipient" ? "recipient" : "donor");
   const { t, locale } = await getI18n();
   const supabase = await createClient();
   const { data: priv } = user.org
@@ -26,14 +28,14 @@ export async function OrgProfilePage({ kind }: { kind: "donor" | "recipient" }) 
             <span className="inline-flex flex-wrap items-center gap-2">
               {t.orgForm.status}: <StatusBadge kind="org" status={org.status} t={t} />
               {org.verified_at && org.status === "verified" ? fmt(t.orgForm.verifiedAt, { date: formatDate(org.verified_at, locale) }) : null}
-              {kind === "recipient" ? ` · ${fmt(t.orgForm.limit, { n: org.reservation_limit })}` : null}
+              {resolvedKind === "recipient" ? ` · ${fmt(t.orgForm.limit, { n: org.reservation_limit })}` : null}
             </span>
           ) : undefined
         }
       />
       <OrgStatusBanner org={org} t={t} profileHref="#" />
       <OrgForm
-        kind={kind}
+        kind={resolvedKind}
         org={org}
         priv={priv}
         defaults={{ name: user.profile.full_name, phone: user.profile.phone ?? "", email: user.email, city: user.profile.city ?? "tashkent" }}

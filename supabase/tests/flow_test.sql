@@ -303,7 +303,382 @@ do $$ begin
   raise notice 'ok admin moderation';
 end $$;
 
+-- ------------------------------------------------- product expiry lifecycle
+-- Продукт живёт до expiry_date. pickup_until — только окно выдачи:
+-- он не скрывает объявление и не переводит продукт в expired раньше срока.
+reset role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+select set_config('app.trusted_op', 'on', true);
+
+insert into public.products (organization_id, category_id, title, quantity, quantity_available, unit, expiry_date, city, pickup_address,
+  pickup_from, pickup_until, packaging_intact, labeling_present, storage_confirmed, photos, status)
+values (pg_temp.id('donor_org'), (select id from public.categories where slug = 'bakery'), 'Срок годности завтра', 10, 10, 'pcs',
+  public.today_uz() + 1, 'Ташкент', 'ул. Тестовая, 1', now() - interval '1 day', now() + interval '1 hour',
+  true, true, true, array['x/1.jpg'], 'published');
+insert into t_ids select 'future_product', id from public.products where title = 'Срок годности завтра' limit 1;
+
+-- Окно получения уже закончилось, но срок годности ещё нет
+update public.products set pickup_until = now() - interval '1 hour' where id = pg_temp.id('future_product');
 select public.expire_overdue();
+
+do $$ begin
+  assert (select status from public.products where id = pg_temp.id('future_product')) = 'published',
+    'pickup_until must not expire product before expiry_date';
+  raise notice 'ok pickup window does not expire product';
+end $$;
+
+select pg_temp.act_as('anon');
+set role anon;
+do $$ begin
+  assert (select count(*) from public.products where id = pg_temp.id('future_product')) = 1,
+    'product stays public until expiry_date';
+  raise notice 'ok product visible until expiry_date';
+end $$;
+reset role;
+
+-- Срок годности истёк → автоматическое истечение и скрытие из каталога
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+select set_config('app.trusted_op', 'on', true);
+update public.products set expiry_date = public.today_uz() - 1 where id = pg_temp.id('future_product');
+select public.expire_overdue();
+
+do $$ begin
+  assert (select status from public.products where id = pg_temp.id('future_product')) = 'expired',
+    'product must expire by expiry_date';
+  assert (select count(*) from public.products where id = pg_temp.id('future_product')) = 1,
+    'expired product must not be deleted';
+  raise notice 'ok product expires by expiry_date';
+end $$;
+
+select pg_temp.act_as('anon');
+set role anon;
+do $$ begin
+  assert (select count(*) from public.products where id = pg_temp.id('future_product')) = 0,
+    'expired product hidden from public catalog';
+  raise notice 'ok expired product hidden from catalog';
+end $$;
+reset role;
+
+-- =====================================================================
+-- Продукты от организаций обоих типов (donor и recipient)
+-- =====================================================================
+set role authenticated;
+
+-- 1. Проверенный donor создаёт продукт своей организации.
+--    Категория baby-food требует ручной модерации, поэтому обычный
+--    пользователь не может обойти проверку.
+select pg_temp.act_as('donor');
+insert into public.products (organization_id, category_id, title, quantity, unit, expiry_date, city, pickup_address,
+  pickup_from, pickup_until, packaging_intact, labeling_present, storage_confirmed, photos, status)
+values (pg_temp.id('donor_org'), (select id from public.categories where slug = 'baby-food'), 'Донор тест', 5, 'pcs',
+  public.today_uz() + 3, 'Ташкент', 'ул. Тестовая, 1', now(), now() + interval '2 day', true, true, true,
+  array['x/1.jpg'], 'published');
+
+do $$ begin
+  assert (select status from public.products where title = 'Донор тест') = 'pending_review', 'donor product goes to moderation';
+  assert (select created_by from public.products where title = 'Донор тест') = pg_temp.id('donor'), 'donor is author';
+  raise notice 'ok donor creates own product';
+end $$;
+
+-- 2. Проверенный recipient создаёт продукт своей организации.
+select pg_temp.act_as('recipient');
+insert into public.products (organization_id, category_id, title, quantity, unit, expiry_date, city, pickup_address,
+  pickup_from, pickup_until, packaging_intact, labeling_present, storage_confirmed, photos, status)
+values (pg_temp.id('recipient_org'), (select id from public.categories where slug = 'baby-food'), 'Получатель тест', 5, 'pcs',
+  public.today_uz() + 3, 'Ташкент', 'ул. Фондовая, 2', now(), now() + interval '2 day', true, true, true,
+  array['x/1.jpg'], 'published');
+
+do $$ begin
+  assert (select status from public.products where title = 'Получатель тест') = 'pending_review', 'recipient product goes to moderation';
+  assert (select created_by from public.products where title = 'Получатель тест') = pg_temp.id('recipient'), 'recipient is author';
+  raise notice 'ok recipient creates own product';
+end $$;
+
+-- 3. Donor не может создать продукт для recipient-организации.
+select pg_temp.act_as('donor');
+do $$ begin
+  begin
+    insert into public.products (organization_id, category_id, title, quantity, unit, expiry_date, city, pickup_address,
+      pickup_from, pickup_until, packaging_intact, labeling_present, storage_confirmed, photos, status)
+    values (pg_temp.id('recipient_org'), (select id from public.categories where slug = 'bakery'), 'Чужой recipient', 5, 'pcs',
+      public.today_uz() + 3, 'Ташкент', 'ул. Тестовая, 1', now(), now() + interval '2 day', true, true, true,
+      array['x/1.jpg'], 'draft');
+    raise exception 'TEST FAILED: donor inserted product for recipient';
+  exception when insufficient_privilege then
+    raise notice 'ok donor cannot create for recipient';
+  end;
+end $$;
+
+-- 4. Recipient не может создать продукт для donor-организации.
+select pg_temp.act_as('recipient');
+do $$ begin
+  begin
+    insert into public.products (organization_id, category_id, title, quantity, unit, expiry_date, city, pickup_address,
+      pickup_from, pickup_until, packaging_intact, labeling_present, storage_confirmed, photos, status)
+    values (pg_temp.id('donor_org'), (select id from public.categories where slug = 'bakery'), 'Чужой donor', 5, 'pcs',
+      public.today_uz() + 3, 'Ташкент', 'ул. Фондовая, 2', now(), now() + interval '2 day', true, true, true,
+      array['x/1.jpg'], 'draft');
+    raise exception 'TEST FAILED: recipient inserted product for donor';
+  exception when insufficient_privilege then
+    raise notice 'ok recipient cannot create for donor';
+  end;
+end $$;
+
+-- 5. Пользователь не может создать продукт для чужой recipient-организации.
+select pg_temp.act_as('recipient2');
+do $$ begin
+  begin
+    insert into public.products (organization_id, category_id, title, quantity, unit, expiry_date, city, pickup_address,
+      pickup_from, pickup_until, packaging_intact, labeling_present, storage_confirmed, photos, status)
+    values (pg_temp.id('recipient_org'), (select id from public.categories where slug = 'bakery'), 'Чужая организация', 5, 'pcs',
+      public.today_uz() + 3, 'Ташкент', 'ул. Приютская, 3', now(), now() + interval '2 day', true, true, true,
+      array['x/1.jpg'], 'draft');
+    raise exception 'TEST FAILED: user inserted product for foreign organization';
+  exception when insufficient_privilege then
+    raise notice 'ok user cannot create for foreign organization';
+  end;
+end $$;
+
+-- 6. Непроверенная организация не может публиковать.
+select pg_temp.act_as('admin');
+select public.admin_set_org_status(pg_temp.id('recipient2_org'), 'pending');
+
+select pg_temp.act_as('recipient2');
+select pg_temp.expect_error(format($q$
+  insert into public.products (organization_id, category_id, title, quantity, unit, expiry_date, city, pickup_address,
+    pickup_from, pickup_until, packaging_intact, labeling_present, storage_confirmed, photos, status)
+  values (%L, (select id from public.categories where slug = 'bakery'), 'Непроверенный', 5, 'pcs',
+    public.today_uz() + 3, 'Ташкент', 'ул. Приютская, 3', now(), now() + interval '2 day', true, true, true,
+    array['x/1.jpg'], 'published')
+$q$, pg_temp.id('recipient2_org')), 'ORG_NOT_VERIFIED');
+
+-- 7. Приостановленная (заблокированная) организация не может публиковать.
+select pg_temp.act_as('admin');
+select public.admin_set_org_status(pg_temp.id('recipient2_org'), 'suspended', 'Тестовая блокировка');
+
+select pg_temp.act_as('recipient2');
+select pg_temp.expect_error(format($q$
+  insert into public.products (organization_id, category_id, title, quantity, unit, expiry_date, city, pickup_address,
+    pickup_from, pickup_until, packaging_intact, labeling_present, storage_confirmed, photos, status)
+  values (%L, (select id from public.categories where slug = 'bakery'), 'Заблокированный', 5, 'pcs',
+    public.today_uz() + 3, 'Ташкент', 'ул. Приютская, 3', now(), now() + interval '2 day', true, true, true,
+    array['x/1.jpg'], 'published')
+$q$, pg_temp.id('recipient2_org')), 'ORG_NOT_VERIFIED');
+
+-- Возвращаем организацию в проверенное состояние для следующих тестов.
+select pg_temp.act_as('admin');
+select public.admin_set_org_status(pg_temp.id('recipient2_org'), 'verified');
+
+-- 8. Volunteer не может создавать продукты.
+select pg_temp.act_as('volunteer');
+do $$ begin
+  begin
+    insert into public.products (organization_id, category_id, title, quantity, unit, expiry_date, city, pickup_address,
+      pickup_from, pickup_until, packaging_intact, labeling_present, storage_confirmed, photos, status)
+    values (pg_temp.id('donor_org'), (select id from public.categories where slug = 'bakery'), 'Волонтёр', 5, 'pcs',
+      public.today_uz() + 3, 'Ташкент', 'ул. Тестовая, 1', now(), now() + interval '2 day', true, true, true,
+      array['x/1.jpg'], 'draft');
+    raise exception 'TEST FAILED: volunteer inserted product';
+  exception when insufficient_privilege then
+    raise notice 'ok volunteer cannot create product';
+  end;
+end $$;
+
+-- 9. Admin создаёт продукт для проверенного donor.
+select pg_temp.act_as('admin');
+select public.admin_create_product(
+  pg_temp.id('donor_org'), 'publish', 'Админ донор', null,
+  (select id from public.categories where slug = 'bakery'),
+  10, 'pcs', null, null, null, public.today_uz() + 3, 'use_by', 'ambient',
+  null, null, null, 'Ташкент', 'ул. Тестовая, 1', null, null,
+  now(), now() + interval '1 day', null,
+  array[pg_temp.id('donor_org')::text || '/admin.jpg'],
+  true, true, true
+);
+
+-- 10. Admin создаёт продукт для проверенного recipient.
+select public.admin_create_product(
+  pg_temp.id('recipient_org'), 'publish', 'Админ получатель', null,
+  (select id from public.categories where slug = 'bakery'),
+  10, 'pcs', null, null, null, public.today_uz() + 3, 'use_by', 'ambient',
+  null, null, null, 'Ташкент', 'ул. Фондовая, 2', null, null,
+  now(), now() + interval '1 day', null,
+  array[pg_temp.id('recipient_org')::text || '/admin.jpg'],
+  true, true, true
+);
+
+do $$ begin
+  assert (select status from public.products where title = 'Админ донор') = 'published', 'admin product for donor published';
+  assert (select created_by from public.products where title = 'Админ донор') = pg_temp.id('admin'), 'admin is author (donor)';
+  assert (select status from public.products where title = 'Админ получатель') = 'published', 'admin product for recipient published';
+  assert (select created_by from public.products where title = 'Админ получатель') = pg_temp.id('admin'), 'admin is author (recipient)';
+  assert (select count(*) from public.moderation_logs where action = 'admin_product_created') >= 2, 'admin product creation logged';
+  raise notice 'ok admin creates products for verified organizations';
+end $$;
+
+-- 11. Admin не может создать продукт для непроверенной организации.
+select public.admin_set_org_status(pg_temp.id('recipient2_org'), 'pending');
+do $$ begin
+  begin
+    perform public.admin_create_product(
+      pg_temp.id('recipient2_org'), 'draft', 'Админ непроверенный', null,
+      (select id from public.categories where slug = 'bakery'),
+      10, 'pcs', null, null, null, public.today_uz() + 3, 'use_by', 'ambient',
+      null, null, null, 'Ташкент', 'ул. Приютская, 3', null, null,
+      now(), now() + interval '1 day', null,
+      array[pg_temp.id('recipient2_org')::text || '/admin.jpg'],
+      true, true, true
+    );
+    raise exception 'TEST FAILED: admin created product for unverified organization';
+  exception when others then
+    if sqlerrm <> 'ORG_NOT_VERIFIED' then
+      raise exception 'TEST FAILED: expected ORG_NOT_VERIFIED, got %', sqlerrm;
+    end if;
+    raise notice 'ok admin cannot create for unverified organization';
+  end;
+end $$;
+select public.admin_set_org_status(pg_temp.id('recipient2_org'), 'verified');
+
+-- 12. Обычный пользователь не может вызвать административную операцию.
+select pg_temp.act_as('donor');
+do $$ begin
+  begin
+    perform public.admin_create_product(
+      pg_temp.id('donor_org'), 'draft', 'Не админ', null,
+      (select id from public.categories where slug = 'bakery'),
+      10, 'pcs', null, null, null, public.today_uz() + 3, 'use_by', 'ambient',
+      null, null, null, 'Ташкент', 'ул. Тестовая, 1', null, null,
+      now(), now() + interval '1 day', null,
+      array[pg_temp.id('donor_org')::text || '/admin.jpg'],
+      true, true, true
+    );
+    raise exception 'TEST FAILED: non-admin called admin_create_product';
+  exception when others then
+    if sqlerrm <> 'FORBIDDEN' then
+      raise exception 'TEST FAILED: expected FORBIDDEN, got %', sqlerrm;
+    end if;
+    raise notice 'ok non-admin cannot call admin operation';
+  end;
+end $$;
+
+-- 13. Нельзя бронировать собственный продукт.
+select pg_temp.act_as('recipient');
+select pg_temp.expect_error(
+  format($q$ select public.reserve_product(%L, 1, now() + interval '1 hour', false, null, false) $q$,
+    (select id from public.products where title = 'Админ получатель')),
+  'OWN_PRODUCT'
+);
+
+-- 14. Другая организация сохраняет возможность бронирования.
+select pg_temp.act_as('recipient2');
+select public.reserve_product(
+  (select id from public.products where title = 'Админ получатель'),
+  1, now() + interval '1 hour', false, 'Тестовая бронь', false
+);
+do $$ begin
+  assert (select count(*) from public.reservations r
+    join public.products p on p.id = r.product_id
+    where p.title = 'Админ получатель'
+      and r.donor_org_id = pg_temp.id('recipient_org')
+      and r.recipient_org_id = pg_temp.id('recipient2_org')) = 1,
+    'another organization can reserve recipient-owned product';
+  raise notice 'ok another organization can reserve';
+end $$;
+
+-- 15. Модерация и автоматическое истечение продолжают работать.
+-- Публичный каталог видит опубликованный продукт recipient-организации.
+select pg_temp.act_as('anon');
+set role anon;
+do $$ begin
+  assert (select count(*) from public.products where title = 'Админ получатель') = 1,
+    'recipient product visible in public catalog';
+  raise notice 'ok recipient product in public catalog';
+end $$;
+reset role;
+
+-- Продукт recipient-организации истекает по expiry_date и не удаляется.
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+select set_config('app.trusted_op', 'on', true);
+update public.products set expiry_date = public.today_uz() - 1 where title = 'Получатель тест';
+select public.expire_overdue();
+do $$ begin
+  assert (select status from public.products where title = 'Получатель тест') = 'expired',
+    'recipient product expires by expiry_date';
+  assert (select count(*) from public.products where title = 'Получатель тест') = 1,
+    'expired recipient product is not deleted';
+  raise notice 'ok recipient product expires by expiry_date';
+end $$;
+reset role;
+
+-- 16. Storage: фото можно загружать только в папку своей организации.
+select pg_temp.act_as('recipient');
+set role authenticated;
+insert into storage.objects (bucket_id, name)
+values ('product-photos', pg_temp.id('recipient_org')::text || '/own.jpg');
+
+do $$ begin
+  begin
+    insert into storage.objects (bucket_id, name)
+    values ('product-photos', pg_temp.id('donor_org')::text || '/foreign.jpg');
+    raise exception 'TEST FAILED: recipient uploaded to foreign folder';
+  exception when insufficient_privilege then
+    raise notice 'ok recipient cannot upload to foreign folder';
+  end;
+end $$;
+
+-- Донор по-прежнему может загружать в свою папку.
+select pg_temp.act_as('donor');
+insert into storage.objects (bucket_id, name)
+values ('product-photos', pg_temp.id('donor_org')::text || '/donor.jpg');
+
+-- Волонтёр без организации не может загружать фото.
+select pg_temp.act_as('volunteer');
+do $$ begin
+  begin
+    insert into storage.objects (bucket_id, name)
+    values ('product-photos', pg_temp.id('donor_org')::text || '/volunteer.jpg');
+    raise exception 'TEST FAILED: volunteer uploaded photo';
+  exception when insufficient_privilege then
+    raise notice 'ok volunteer cannot upload photo';
+  end;
+end $$;
+
+-- Администратор не загружает фото напрямую: только service role на сервере.
+select pg_temp.act_as('admin');
+do $$ begin
+  begin
+    insert into storage.objects (bucket_id, name)
+    values ('product-photos', pg_temp.id('donor_org')::text || '/admin.jpg');
+    raise exception 'TEST FAILED: admin uploaded photo directly';
+  exception when insufficient_privilege then
+    raise notice 'ok admin cannot upload photo directly';
+  end;
+end $$;
+
+-- Удалять можно только фото своей организации.
+select pg_temp.act_as('recipient');
+set role authenticated;
+select set_config('storage.allow_delete_query', 'true', true);
+delete from storage.objects
+  where bucket_id = 'product-photos' and name = pg_temp.id('donor_org')::text || '/donor.jpg';
+reset role;
+do $$ begin
+  assert exists (select 1 from storage.objects
+    where bucket_id = 'product-photos' and name = pg_temp.id('donor_org')::text || '/donor.jpg'),
+    'recipient cannot delete foreign photo';
+  raise notice 'ok recipient cannot delete foreign photo';
+end $$;
+
+set role authenticated;
+delete from storage.objects
+  where bucket_id = 'product-photos' and name = pg_temp.id('recipient_org')::text || '/own.jpg';
+reset role;
+do $$ begin
+  assert not exists (select 1 from storage.objects
+    where bucket_id = 'product-photos' and name = pg_temp.id('recipient_org')::text || '/own.jpg'),
+    'recipient can delete own photo';
+  raise notice 'ok recipient can delete own photo';
+end $$;
 
 rollback;
 \echo ALL TESTS PASSED

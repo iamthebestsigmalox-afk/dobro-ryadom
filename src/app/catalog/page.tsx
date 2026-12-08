@@ -4,8 +4,11 @@ import { Map as MapIcon, SearchX } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n";
 import { getCategories, searchProducts } from "@/lib/data/catalog";
+import { searchTestProducts } from "@/lib/data/test-catalog";
+import { isTestCatalogEnabled } from "@/lib/test-mode";
 import { ProductCard } from "@/components/catalog/product-card";
 import { CatalogFilters } from "@/components/catalog/filters";
+import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { buttonClass } from "@/components/ui/button";
@@ -31,6 +34,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
     page: Number(one(sp.page) ?? 1) || 1,
   };
   const [categories, result] = await Promise.all([getCategories(), searchProducts(filters)]);
+  const testResult = isTestCatalogEnabled() ? searchTestProducts(filters) : null;
   const mapParams = new URLSearchParams();
   if (filters.city) mapParams.set("city", filters.city);
   if (filters.category) mapParams.set("category", filters.category);
@@ -50,13 +54,43 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
               {t.catalog.viewMap}
             </Link>
           </div>
-          <div className="mt-8">
+          <div className="mt-8 space-y-4">
+            {isTestCatalogEnabled() ? (
+              <Alert tone="warning" title="Тестовый режим">
+                10 демонстрационных товаров показаны отдельной секцией выше каталога. Реальные объявления
+                не изменяются, в Supabase ничего не записывается.
+              </Alert>
+            ) : null}
             <CatalogFilters categories={categories} />
           </div>
         </div>
       </section>
 
       <section className="container-page pt-8">
+        {testResult ? (
+          <div className="mb-12">
+            <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+              <h2 className="text-xl font-bold text-fg sm:text-2xl">Тестовые товары</h2>
+              <span className="text-sm font-medium text-muted">Показано: {testResult.total}</span>
+            </div>
+            {testResult.items.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-line bg-surface p-6 text-sm text-muted">
+                Нет тестовых товаров по выбранным фильтрам.
+              </p>
+            ) : (
+              <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {testResult.items.map((p, index) => (
+                  <li key={p.id}>
+                    <ProductCard product={p} t={t} locale={locale} preload={index === 0} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-10 border-t border-line pt-8">
+              <h2 className="text-xl font-bold text-fg sm:text-2xl">Реальные предложения</h2>
+            </div>
+          </div>
+        ) : null}
         <p className="mb-6 text-sm font-medium text-muted" aria-live="polite">
           {fmt(t.catalog.results, { n: result.total })}
         </p>

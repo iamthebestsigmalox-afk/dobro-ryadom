@@ -1,5 +1,6 @@
 import { OrgProfilePage } from "@/components/dashboard/org-profile-page";
 
 export default function StoreProfile() {
-  return <OrgProfilePage kind="donor" />;
+  // Профиль подхватывает тип организации владельца: donor или recipient.
+  return <OrgProfilePage />;
 }

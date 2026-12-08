@@ -6,7 +6,7 @@ import { saveProduct } from "@/actions/products";
 import { CITIES, STORAGE_TYPES, UNITS, cityCenter } from "@/lib/constants";
 import { toDateTimeLocal } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/client";
-import { type Category, type Product } from "@/lib/types";
+import { type ActionState, type Category, type Product } from "@/lib/types";
 import { Alert } from "@/components/ui/alert";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field";
 import { FormMessage } from "@/components/ui/form-message";
@@ -27,9 +27,23 @@ export type ProductFormDefaults = {
   pickupUntil: string;
 };
 
-export function ProductForm({ categories, product, defaults }: { categories: Category[]; product?: Product; defaults: ProductFormDefaults }) {
+export function ProductForm({
+  categories,
+  product,
+  defaults,
+  action = saveProduct,
+  organizationId,
+}: {
+  categories: Category[];
+  product?: Product;
+  defaults: ProductFormDefaults;
+  // Владелец организации использует saveProduct, администратор — adminSaveProduct.
+  action?: (prev: ActionState, formData: FormData) => Promise<ActionState>;
+  // Для администраторского создания: продукт сохраняется за выбранную организацию.
+  organizationId?: string;
+}) {
   const { t, locale } = useI18n();
-  const { state, action, onSubmit, pending } = useActionForm(saveProduct);
+  const { state, action: formAction, onSubmit, pending } = useActionForm(action);
   const fe = state.fieldErrors ?? {};
   const pf = t.productForm;
 
@@ -37,6 +51,10 @@ export function ProductForm({ categories, product, defaults }: { categories: Cat
   const category = categories.find((c) => c.id === categoryId);
   const [storage, setStorage] = useState<string>(product?.storage ?? category?.default_storage ?? "ambient");
   const [expiry, setExpiry] = useState(product?.expiry_date ?? defaults.expiry);
+  // Для нового объявления окно получения по умолчанию следует за сроком годности.
+  // Если донор изменил его вручную, больше не перезаписываем.
+  const [pickupUntil, setPickupUntil] = useState(product ? toDateTimeLocal(product.pickup_until) : defaults.pickupUntil);
+  const [pickupUntilManual, setPickupUntilManual] = useState(Boolean(product));
   const [unit, setUnit] = useState<string>(product?.unit ?? "kg");
   const today = defaults.today;
 
@@ -44,9 +62,10 @@ export function ProductForm({ categories, product, defaults }: { categories: Cat
   const h2 = "mb-5 text-base font-bold text-fg";
 
   return (
-    <form action={action} onSubmit={onSubmit} className="space-y-6" noValidate>
+    <form action={formAction} onSubmit={onSubmit} className="space-y-6" noValidate>
       <Pending value={pending}>
       {product ? <input type="hidden" name="id" value={product.id} /> : null}
+      {organizationId ? <input type="hidden" name="organization_id" value={organizationId} /> : null}
 
       <section className={section}>
         <h2 className={h2}>{pf.basics}</h2>
@@ -117,7 +136,20 @@ export function ProductForm({ categories, product, defaults }: { categories: Cat
         <h2 className={h2}>{pf.expirySection}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label={pf.expiryDate} htmlFor="expiry_date" required error={fe.expiry_date}>
-            <Input id="expiry_date" name="expiry_date" type="date" min={today} value={expiry} onChange={(e) => setExpiry(e.target.value)} required aria-invalid={!!fe.expiry_date} />
+            <Input
+              id="expiry_date"
+              name="expiry_date"
+              type="date"
+              min={today}
+              value={expiry}
+              onChange={(e) => {
+                const next = e.target.value;
+                setExpiry(next);
+                if (!pickupUntilManual && next) setPickupUntil(`${next}T23:59`);
+              }}
+              required
+              aria-invalid={!!fe.expiry_date}
+            />
           </Field>
           <Field label={pf.expiryKind} htmlFor="expiry_kind" required>
             <Select id="expiry_kind" name="expiry_kind" defaultValue={product?.expiry_kind ?? "use_by"}>
@@ -197,8 +229,18 @@ export function ProductForm({ categories, product, defaults }: { categories: Cat
           <Field label={pf.pickupFrom} htmlFor="pickup_from" required error={fe.pickup_from}>
             <Input id="pickup_from" name="pickup_from" type="datetime-local" defaultValue={product ? toDateTimeLocal(product.pickup_from) : defaults.pickupFrom} required />
           </Field>
-          <Field label={pf.pickupUntil} htmlFor="pickup_until" required error={fe.pickup_until}>
-            <Input id="pickup_until" name="pickup_until" type="datetime-local" defaultValue={product ? toDateTimeLocal(product.pickup_until) : defaults.pickupUntil} required />
+          <Field label={pf.pickupUntil} htmlFor="pickup_until" required error={fe.pickup_until} hint={pf.pickupHint}>
+            <Input
+              id="pickup_until"
+              name="pickup_until"
+              type="datetime-local"
+              value={pickupUntil}
+              onChange={(e) => {
+                setPickupUntil(e.target.value);
+                setPickupUntilManual(true);
+              }}
+              required
+            />
           </Field>
           <Field label={pf.pickupNotes} htmlFor="pickup_notes" optionalLabel={t.common.optional} className="sm:col-span-2">
             <Input id="pickup_notes" name="pickup_notes" defaultValue={product?.pickup_notes ?? ""} placeholder={pf.pickupNotesPlaceholder} maxLength={500} />

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+import { PackagePlus, ShieldCheck } from "lucide-react";
 import { adminModerateProduct } from "@/actions/admin";
 import { cityName } from "@/lib/constants";
 import { formatDate, formatDateTime, formatQuantity, formatWindow, temperatureLabel } from "@/lib/format";
@@ -7,6 +7,8 @@ import { getI18n } from "@/lib/i18n/server";
 import { localized } from "@/lib/content-i18n";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
+import { Alert } from "@/components/ui/alert";
+import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ExpiryBadge } from "@/components/catalog/badges";
@@ -17,10 +19,11 @@ import { PageHeader } from "@/components/dashboard/page-header";
 
 const STATUSES = ["pending_review", "published", "reserved", "blocked", "draft", "completed", "expired", "removed", "all"] as const;
 
-export default async function AdminProducts({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
+export default async function AdminProducts({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; saved?: string }> }) {
   const sp = await searchParams;
   const status = (STATUSES as readonly string[]).includes(sp.status ?? "") ? sp.status! : "pending_review";
   const q = (sp.q ?? "").replace(/[%_,()*\\:"']/g, " ").trim().slice(0, 80);
+  const saved = sp.saved;
   const { t, locale } = await getI18n();
   const supabase = await createClient();
 
@@ -35,7 +38,16 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PageHeader title={t.admin.products} />
+      <PageHeader
+        title={t.admin.products}
+        action={
+          <Link href="/admin/products/new" className={buttonClass("primary", "md")}>
+            <PackagePlus className="size-4" aria-hidden /> {t.admin.newProduct}
+          </Link>
+        }
+      />
+      {saved === "published" ? <Alert tone="success">{t.productForm.published}</Alert> : null}
+      {saved === "draft" ? <Alert tone="success">{t.productForm.savedDraft}</Alert> : null}
       <form className="flex gap-2" action="/admin/products">
         <input type="hidden" name="status" value={status} />
         <input

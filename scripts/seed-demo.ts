@@ -337,8 +337,9 @@ async function seed() {
   const rows = PRODUCTS.map((p) => {
     const org = orgInfo[p.org];
     const expiry = tashkentDate(p.expiryIn);
-    const endOfExpiry = new Date(`${expiry}T23:30:00${TASHKENT_TZ}`).getTime();
-    const until = Math.min(endOfExpiry, now + 3 * 86_400_000);
+    // Окно получения заканчивается вместе с сроком годности, а не через 72 часа.
+    // Сам срок жизни объявления определяется только expiry_date.
+    const until = new Date(`${expiry}T23:59:00${TASHKENT_TZ}`).getTime();
     return {
       organization_id: ids[p.org].org!,
       created_by: ids[p.org].user,

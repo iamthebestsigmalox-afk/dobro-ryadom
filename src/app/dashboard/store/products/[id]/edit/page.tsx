@@ -10,7 +10,7 @@ import { productFormDefaults } from "@/lib/product-defaults";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = await requireRole(["donor"]);
+  const user = await requireRole(["donor", "recipient"]);
   const { t } = await getI18n();
   if (!user.org || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
