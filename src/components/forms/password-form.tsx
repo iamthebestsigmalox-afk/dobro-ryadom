@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { KeyRound } from "lucide-react";
 import { updatePassword } from "@/actions/auth";
 import { useI18n } from "@/lib/i18n/client";
-import { Field, Input } from "@/components/ui/field";
+import { Field } from "@/components/ui/field";
 import { FormMessage } from "@/components/ui/form-message";
+import { PasswordInput } from "@/components/ui/password-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Pending, useActionForm } from "@/components/ui/action-form";
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator";
@@ -16,9 +18,8 @@ export function PasswordForm({ mode = "change" }: { mode?: Mode }) {
   const { state, action, onSubmit, pending } = useActionForm(updatePassword);
   const fe = state.fieldErrors ?? {};
 
-  const [showCurrent, setShowCurrent] = useState(false);
-  const [showNew, setShowNew] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
+  // В состоянии хранится только новый пароль — он нужен индикатору надёжности.
+  // Текущий и подтверждающий пароли остаются только в полях формы.
   const [newPassword, setNewPassword] = useState("");
 
   return (
@@ -34,24 +35,13 @@ export function PasswordForm({ mode = "change" }: { mode?: Mode }) {
             error={fe.current}
             required
           >
-            <div className="relative">
-              <Input
-                id="current-password"
-                name="current-password"
-                type={showCurrent ? "text" : "password"}
-                autoComplete="current-password"
-                required
-                aria-invalid={!!fe.current}
-              />
-              <button
-                type="button"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted opacity-50 transition-opacity hover:opacity-100"
-                onClick={() => setShowCurrent((value) => !value)}
-                aria-label={showCurrent ? t.auth.hidePassword : t.auth.showPassword}
-              >
-                {showCurrent ? "🙈" : "👁️"}
-              </button>
-            </div>
+            <PasswordInput
+              id="current-password"
+              name="current-password"
+              autoComplete="current-password"
+              required
+              aria-invalid={!!fe.current}
+            />
           </Field>
         ) : null}
 
@@ -62,27 +52,16 @@ export function PasswordForm({ mode = "change" }: { mode?: Mode }) {
           error={fe.newPassword ?? fe.new}
           required
         >
-          <div className="relative">
-            <Input
-              id="new-password"
-              name="new-password"
-              type={showNew ? "text" : "password"}
-              autoComplete="new-password"
-              minLength={4}
-              required
-              value={newPassword}
-              onChange={(event) => setNewPassword(event.target.value)}
-              aria-invalid={!!(fe.newPassword ?? fe.new)}
-            />
-            <button
-              type="button"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted opacity-50 transition-opacity hover:opacity-100"
-              onClick={() => setShowNew((value) => !value)}
-              aria-label={showNew ? t.auth.hidePassword : t.auth.showPassword}
-            >
-              {showNew ? "🙈" : "👁️"}
-            </button>
-          </div>
+          <PasswordInput
+            id="new-password"
+            name="new-password"
+            autoComplete="new-password"
+            minLength={4}
+            required
+            value={newPassword}
+            onChange={(event) => setNewPassword(event.target.value)}
+            aria-invalid={!!(fe.newPassword ?? fe.new)}
+          />
         </Field>
 
         <PasswordStrengthIndicator password={newPassword} />
@@ -94,30 +73,20 @@ export function PasswordForm({ mode = "change" }: { mode?: Mode }) {
           error={fe.confirmPassword ?? fe.confirm}
           required
         >
-          <div className="relative">
-            <Input
-              id="confirm-password"
-              name="confirm-password"
-              type={showConfirm ? "text" : "password"}
-              autoComplete="new-password"
-              minLength={4}
-              required
-              aria-invalid={!!(fe.confirmPassword ?? fe.confirm)}
-            />
-            <button
-              type="button"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted opacity-50 transition-opacity hover:opacity-100"
-              onClick={() => setShowConfirm((value) => !value)}
-              aria-label={showConfirm ? t.auth.hidePassword : t.auth.showPassword}
-            >
-              {showConfirm ? "🙈" : "👁️"}
-            </button>
-          </div>
+          <PasswordInput
+            id="confirm-password"
+            name="confirm-password"
+            autoComplete="new-password"
+            minLength={4}
+            required
+            aria-invalid={!!(fe.confirmPassword ?? fe.confirm)}
+          />
         </Field>
 
         <FormMessage state={state} />
 
-        <SubmitButton pendingLabel={t.common.saving}>
+        <SubmitButton className="w-full sm:w-auto" pendingLabel={t.common.saving}>
+          <KeyRound className="size-4" aria-hidden />
           {mode === "reset" ? t.auth.resetSubmit : t.auth.changePassword}
         </SubmitButton>
       </Pending>
