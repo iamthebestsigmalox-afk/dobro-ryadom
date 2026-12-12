@@ -803,6 +803,7 @@ export const uz: Dictionary = {
     city: "Shahar (vazifalar va bildirishnomalar uchun)",
     password: "Parolni almashtirish",
     passwordChanged: "Parol yangilandi.",
+    passwordProtected: "Parol himoyalangan va ko‘rsatilmaydi.",
     securityHint: "Akkauntga kirish parolini almashtirish.",
     saved: "Profil saqlandi.",
     role: "Rol",

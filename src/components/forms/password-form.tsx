@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { KeyRound } from "lucide-react";
+import { useEffect, useState } from "react";
+import { KeyRound, X } from "lucide-react";
 import { updatePassword } from "@/actions/auth";
 import { useI18n } from "@/lib/i18n/client";
+import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { FormMessage } from "@/components/ui/form-message";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -13,7 +14,15 @@ import { PasswordStrengthIndicator } from "@/components/ui/password-strength-ind
 
 type Mode = "change" | "reset";
 
-export function PasswordForm({ mode = "change" }: { mode?: Mode }) {
+export function PasswordForm({
+  mode = "change",
+  onSuccess,
+  onCancel,
+}: {
+  mode?: Mode;
+  onSuccess?: () => void;
+  onCancel?: () => void;
+}) {
   const { t } = useI18n();
   const { state, action, onSubmit, pending } = useActionForm(updatePassword);
   const fe = state.fieldErrors ?? {};
@@ -21,6 +30,12 @@ export function PasswordForm({ mode = "change" }: { mode?: Mode }) {
   // В состоянии хранится только новый пароль — он нужен индикатору надёжности.
   // Текущий и подтверждающий пароли остаются только в полях формы.
   const [newPassword, setNewPassword] = useState("");
+
+  // После успешной смены закрываем форму; при размонтировании поля очищаются.
+  useEffect(() => {
+    if (!state.ok) return;
+    onSuccess?.();
+  }, [state.ok, onSuccess]);
 
   return (
     <form action={action} onSubmit={onSubmit} className="space-y-4" noValidate>
@@ -85,10 +100,18 @@ export function PasswordForm({ mode = "change" }: { mode?: Mode }) {
 
         <FormMessage state={state} />
 
-        <SubmitButton className="w-full sm:w-auto" pendingLabel={t.common.saving}>
-          <KeyRound className="size-4" aria-hidden />
-          {mode === "reset" ? t.auth.resetSubmit : t.auth.changePassword}
-        </SubmitButton>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <SubmitButton className="w-full sm:w-auto" pendingLabel={t.common.saving}>
+            <KeyRound className="size-4" aria-hidden />
+            {mode === "reset" ? t.auth.resetSubmit : t.auth.changePassword}
+          </SubmitButton>
+          {onCancel ? (
+            <Button type="button" variant="secondary" onClick={onCancel} disabled={pending} className="w-full sm:w-auto">
+              <X className="size-4" aria-hidden />
+              {t.common.cancel}
+            </Button>
+          ) : null}
+        </div>
       </Pending>
     </form>
   );

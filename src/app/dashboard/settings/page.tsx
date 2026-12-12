@@ -1,4 +1,4 @@
-import { ShieldCheck, Store } from "lucide-react";
+import { Store } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
 import { localized } from "@/lib/content-i18n";
@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { SettingsSection } from "@/components/dashboard/settings-section";
-import { PasswordForm } from "@/components/forms/password-form";
+import { PasswordSection } from "@/components/dashboard/password-section";
 import { SettingsForm } from "./settings-form";
 
 export default async function SettingsPage() {
@@ -23,11 +23,7 @@ export default async function SettingsPage() {
       <div className="space-y-6">
         <SettingsForm profile={user.profile} email={user.email} />
 
-        <SettingsSection icon={ShieldCheck} title={t.settings.password} description={t.settings.securityHint}>
-          <div className="max-w-xl">
-            <PasswordForm />
-          </div>
-        </SettingsSection>
+        <PasswordSection />
 
         {isOrg ? (
           <SettingsSection icon={Store} title={t.settings.orgTitle} description={t.settings.orgHint}>

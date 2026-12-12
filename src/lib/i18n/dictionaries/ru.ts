@@ -801,6 +801,7 @@ export const ru = {
     city: "Город (для задач и уведомлений)",
     password: "Смена пароля",
     passwordChanged: "Пароль обновлён.",
+    passwordProtected: "Пароль защищён и не отображается.",
     securityHint: "Смена пароля для входа в аккаунт.",
     saved: "Профиль сохранён.",
     role: "Роль",
